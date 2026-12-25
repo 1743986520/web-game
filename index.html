@@ -45,6 +45,22 @@
   #bossBar { height:14px; border-radius:8px; background:rgba(0,0,0,.6); border:1px solid rgba(255,120,120,.55); overflow:hidden; }
   #bossFill { height:100%; width:100%; background:linear-gradient(90deg,#c81e3a,#ff5a5a,#ffb35a); transition:width .12s ease; }
   #eventTint { position:fixed; inset:0; pointer-events:none; z-index:4; opacity:0; transition:opacity .5s; }
+  #bellEdge { position:fixed; inset:0; pointer-events:none; z-index:4; opacity:0; transition:opacity .25s;
+    box-shadow:inset 0 0 90px rgba(255,190,80,.85), inset 0 0 22px rgba(255,220,140,.9); }
+  #bellEdge.warn { animation:bellPulse .5s ease-in-out infinite alternate; }
+  #bellEdge.active { box-shadow:inset 0 0 70px rgba(255,170,60,.55), inset 0 0 16px rgba(255,210,120,.7); }
+  @keyframes bellPulse { from { opacity:.35; } to { opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { #bellEdge.warn { animation:none; opacity:.8; } }
+  #undyingHud { display:none; margin-top:5px; font-size:11px; font-weight:900; letter-spacing:.06em; }
+  #undyingHud.ready { color:#7ee787; text-shadow:0 0 8px rgba(126,231,135,.7); }
+  #undyingHud.cd { color:#9fb4a8; }
+  #resonanceHud { display:none; margin-top:5px; font-size:11px; font-weight:900; letter-spacing:.04em; color:#d8b8ff; text-shadow:0 0 8px rgba(160,110,255,.75); line-height:1.45; }
+  #contractHud { display:none; margin-top:5px; font-size:10.5px; font-weight:900; letter-spacing:.03em; color:#ffb3d9; text-shadow:0 0 8px rgba(230,90,160,.7); line-height:1.4; }
+  #streakHud { display:none; margin-top:5px; font-size:11px; font-weight:900; letter-spacing:.03em; color:#ffb35a; text-shadow:0 0 8px rgba(255,140,60,.65); line-height:1.35; white-space:nowrap; }
+  #streakHud .streakBar { height:4px; border-radius:2px; background:rgba(255,255,255,.16); margin-top:3px; overflow:hidden; }
+  #streakHud .streakFill { height:100%; width:100%; background:linear-gradient(90deg,#ff8a4a,#ffd76a); }
+  #streakHud.decaying { color:#ff8a7a; }
+  #streakHud.decaying .streakFill { background:linear-gradient(90deg,#ff5a4a,#ff9a5a); }
   #eventBar { position:absolute; top:138px; left:50%; transform:translateX(-50%); width:min(540px,92vw); display:none;
     text-align:center; pointer-events:none; background:rgba(8,10,16,.68); border:1px solid rgba(255,255,255,.3);
     border-radius:14px; padding:7px 14px 9px; backdrop-filter:blur(6px); }
@@ -465,7 +481,9 @@
     .titleRule { display:none; }
     #codexBtn .meta { padding-right:64px; }
     #levelGrid .levelCard .nm { font-size:13.5px; }
-    .levelCard .meta { font-size:10.5px; }
+    .levelCard { padding:8px 9px; }
+    .levelCard .meta { font-size:10.5px; -webkit-line-clamp:2; }
+    .levelCard .boss { font-size:10.5px; margin-top:3px; }
     .levelCard .badge { position:static; align-self:flex-start; order:-1; }
     .resultGrid { grid-template-columns:repeat(3,1fr); }
   }
@@ -481,6 +499,20 @@
   #weaponGrid { grid-template-columns:repeat(3,1fr); gap:8px; max-width:600px; }
   .weaponNote { margin-top:8px; font-size:12px; color:#a9c4b2; line-height:1.6; }
   .weaponNote b { color:#ffe27a; }
+  /* 夜幕契約：緊湊 chip 列（手機 3x2、桌機 6 一列） */
+  #contractGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .contractChip { min-height:42px; border-radius:12px; padding:6px 4px; color:#d9ccff; text-align:center;
+    background:rgba(24,14,44,.78); border:1.5px solid rgba(190,160,255,.32); transition:transform .1s,border-color .1s; }
+  .contractChip:active { transform:scale(.96); }
+  .contractChip .cName { display:block; font-size:13px; font-weight:900; letter-spacing:.06em; line-height:1.3; }
+  .contractChip .cFx { display:block; font-size:10px; font-weight:700; color:#a9c4b2; line-height:1.35; }
+  .contractChip.selected { color:#fff; border-color:#ffe27a;
+    box-shadow:0 0 0 1.5px rgba(255,226,122,.4), 0 6px 16px rgba(0,0,0,.45); }
+  .contractChip.selected .cFx { color:#ffe9b8; }
+  .contractHint { margin-top:6px; font-size:11.5px; color:#c9b3ff; line-height:1.5; min-height:17px; }
+  .contractHint b { color:#ffe27a; }
+  #levelContractNote { margin:0 2px 8px; }
+  @media (min-width:760px) { #contractGrid { grid-template-columns:repeat(6,1fr); } }
   #goLevels { position:sticky; bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); z-index:5; padding:13px;
     box-shadow:0 10px 26px rgba(0,0,0,.55), 0 6px 18px rgba(76,201,106,.4); }
   @media (max-width:640px) {
@@ -521,11 +553,66 @@
     .detailStrip .skillLine { padding:5px 8px; margin-top:5px; }
     .weaponCard .wic { width:32px; height:32px; }
   }
+  /* 夜幕契約加入後：手機出戰分頁一屏收緊 */
+  @media (max-width:640px) {
+    .menuInner { padding-top:8px; }
+    .gameTitle { font-size:23px; }
+    .menuTabs { padding:6px 0; }
+    .menuTab { min-height:38px; }
+    .sectionTitle { margin:8px 2px 5px; font-size:12.5px; }
+    .charCard { padding:6px 2px 5px; }
+    .charCard .portrait { width:46px; height:50px; }
+    .charCard .portrait svg { width:36px; height:43px; }
+    .detailStrip { font-size:11.5px; line-height:1.5; padding:7px 10px; margin-top:6px; }
+    .detailStrip .dName { font-size:14px; }
+    .detailStrip .skillLine { font-size:11.5px; padding:4px 8px; margin-top:4px; line-height:1.5; }
+    .weaponCard { padding:6px 1px 5px; }
+    .weaponCard .wic { width:30px; height:30px; }
+    .weaponNote { font-size:11px; margin-top:5px; line-height:1.45; }
+    .contractChip { min-height:38px; padding:5px 3px; }
+    .contractChip .cName { font-size:12.5px; }
+    .contractChip .cFx { font-size:9.5px; }
+    .contractHint { font-size:11px; margin-top:5px; }
+    #goLevels { margin-top:9px; padding:11px; font-size:15.5px; }
+  }
+  /* 夜幕契約手機一屏第二輪：758px 高也要選角/選武器/選契約/出戰同屏 */
+  @media (max-width:640px) {
+    .menuInner { padding-top:6px; }
+    .gameTitle { font-size:21px; }
+    .titleMoon { font-size:15px; }
+    .chip { padding:2px 8px; font-size:11px; }
+    .menuTabs { padding:5px 0; }
+    .menuTab { min-height:34px; font-size:13px; }
+    .sectionTitle { margin:6px 2px 4px; font-size:12px; }
+    .charCard { padding:5px 2px 4px; gap:1px; }
+    .charCard .portrait { width:42px; height:42px; }
+    .charCard .portrait svg { width:32px; height:38px; }
+    .charCard .nm { font-size:11.5px; }
+    .charCard .charSub { font-size:9px; }
+    .detailStrip { font-size:11px; line-height:1.42; padding:6px 9px; margin-top:5px; }
+    .detailStrip .dName { font-size:13.5px; }
+    .detailStrip .dRole { font-size:10px; }
+    .detailStrip .skillLine { font-size:11px; padding:3px 7px; margin-top:3px; line-height:1.42; }
+    .weaponCard { padding:5px 1px 4px; gap:2px; }
+    .weaponCard .wic { width:26px; height:26px; }
+    .weaponCard .wic svg { width:17px; height:17px; }
+    .weaponCard .nm { font-size:11px; }
+    .weaponNote { font-size:10.5px; margin-top:4px; }
+    .contractChip { min-height:34px; padding:4px 3px; }
+    .contractChip .cName { font-size:12px; line-height:1.25; }
+    .contractChip .cFx { font-size:9px; line-height:1.25; }
+    .contractHint { font-size:10.5px; margin-top:4px; line-height:1.4; min-height:15px; }
+    #goLevels { margin-top:7px; padding:9px; font-size:15px; }
+    #hpPanel { max-width:132px; }
+    #contractHud { font-size:10px; }
+    #streakHud { font-size:10px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="eventTint"></div>
+<div id="bellEdge"></div>
 
 <div id="hud" hidden>
   <div id="xpWrap"><div id="xpFill"></div><div id="xpText">LV 1</div></div>
@@ -533,6 +620,10 @@
     <div class="hudPanel" id="hpPanel">
       <div id="hpTop"><span id="lvlBadge">Lv.1</span><span id="hpText">100 / 100</span></div>
       <div id="hpBar"><div id="hpFill"></div></div>
+      <div id="undyingHud"></div>
+      <div id="resonanceHud"></div>
+      <div id="contractHud"></div>
+      <div id="streakHud"><span id="streakText"></span><div class="streakBar"><div class="streakFill" id="streakFill"></div></div></div>
     </div>
     <div id="centerHud">
       <div id="timer">00:00</div>
@@ -579,13 +670,17 @@
       <div class="detailStrip" id="charDetail"></div>
       <div class="sectionTitle">初始武器 <span class="hint">3 把基礎武器任選，點格子看詳情</span></div>
       <div id="weaponGrid"></div>
-      <div class="weaponNote">其餘 <b>16 把武器</b>不能選為初始武器，解鎖後在<b>局內升級三選一</b>時取得（屬性、配方與解鎖條件見圖鑑）。</div>
+      <div class="weaponNote">其餘 <b>18 把武器</b>解鎖後在<b>局內三選一</b>取得（見圖鑑）。</div>
       <div class="detailStrip" id="weaponDetail"></div>
+      <div class="sectionTitle">夜幕契約 <span class="hint" id="contractSummary">可選 0～2 個，點 chip 簽訂／取消</span></div>
+      <div id="contractGrid"></div>
+      <div class="contractHint" id="contractHint" aria-live="polite"></div>
       <button class="mainBtn" id="goLevels">選關卡出戰 ▶</button>
     </section>
 
     <section class="menuPanel" id="panel-levels" hidden>
       <div class="sectionTitle">關卡模式 <span class="hint">點關卡直接開打</span></div>
+      <div class="contractHint" id="levelContractNote"></div>
       <div id="levelGrid"></div>
       <button id="endlessBtn"></button>
     </section>
@@ -603,18 +698,22 @@
       <b>衝刺</b>：Shift 鍵或技能鈕旁的衝刺鈕，衝刺期間無敵，冷卻 2.2 秒（通用移動，不是技能）。<br>
       <b>角色</b>：共 6 名角色（只有阿鐮預設解鎖，其餘要達成條件或花金幣解鎖，進度寫在角色詳情條上），各有外觀、推薦武器、專屬天賦與主動技能，在「出戰」分頁點格子切換。<br>
       <b>磁鐵吸附</b>：經驗寶石、金幣、愛心、寶箱都會被你的吸附範圍吸過來；撿到磁鐵道具或寶箱開出磁力爆發時，全場掉落物一起飛來入帳。<br>
-      <b>初始武器</b>：只有 <b>3 把基礎武器</b>可選（月牙劍氣、寒冰飛鏢、環繞利刃，預設全開、與角色分開選），選擇會記住。其餘 16 把武器不能選為初始武器，達成圖鑑裡的解鎖條件後，在局內升級三選一時取得。<br>
-      <b>升級</b>：撿經驗寶石升級，三選一武器或被動（共 19 種武器、14 種被動，含<b>荊棘甲</b>受擊反傷、<b>幸運四葉草</b>提高暴擊率與寶箱開出免費升級的機率）；武器與被動各最多帶 <b>4 種</b>，欄位滿了只會出已持有武器/被動的升級。可重抽（每局 3 次）或跳過換金幣。<br>
+      <b>初始武器</b>：只有 <b>3 把基礎武器</b>可選（月牙劍氣、寒冰飛鏢、環繞利刃，預設全開、與角色分開選），選擇會記住。其餘 18 把武器不能選為初始武器，達成圖鑑裡的解鎖條件後，在局內升級三選一時取得。<br>
+      <b>升級</b>：撿經驗寶石升級，三選一武器或被動（共 21 種武器、16 種被動，含<b>荊棘甲</b>受擊反傷、<b>幸運四葉草</b>提高暴擊率與寶箱開出免費升級的機率、<b>處刑紋章</b>對生命低於 30% 的敵人每級增傷 18%、<b>不屈心核</b>受致命傷害時保留 1 點生命並無敵 2.5 秒，冷卻 90 秒起每級縮短 12 秒，血條下方顯示冷卻狀態）；武器與被動各最多帶 <b>4 種</b>，欄位滿了只會出已持有武器/被動的升級。可重抽（每局 3 次）或跳過換金幣。<br>
       <b>進化配方</b>：武器升滿 Lv.5 ＋持有它配對的被動（任意等級），下一次升級就會保底出現<b>進化</b>選項，進化後質變且傷害大增。每把武器的配方寫在武器詳情條與圖鑑裡，升級選項也會標示「進化配方」。<br>
       <b>連擊</b>：2.4 秒內持續擊殺累積連擊，25／50／100／200 連擊有金幣獎勵，別讓它斷掉！<br>
+      <b>連斬</b>：連續擊殺累積連斬（與連擊分開計算、受傷不清零）；3 秒未擊殺開始衰減（約每秒 -25%，血條下方有連斬數、階梯名與衰減條）。階梯加成（只給移速／經驗／暴擊，<b>不加金幣</b>）：<b>30 連斬「夜奔」</b>移速 +6%；<b>80 連斬「獵手」</b>經驗 +8%；<b>150 連斬「收割」</b>暴擊率 +5%；<b>300 連斬「夜幕主宰」</b>經驗再 +7%（連斬經驗加成上限 +15%，與夜幕契約經驗加成疊加、各自上限不變）、移速再 +4%。結算與圖鑑成就記錄最高連斬。（階梯名「夜奔／夜幕主宰」為避開既有天賦「夜行」與成就「夜幕化身」而改的同義名。）<br>
       <b>圖鑑・解鎖</b>：角色／武器／被動／怪物／關卡／成就收集進度都在「圖鑑」分頁；新解鎖會有紅點提示。<br>
       <b>天賦</b>：成就與通關給天賦點，在「圖鑑」分頁的「天賦」頁投入常駐加成，可隨時重置退點。<br>
       <b>怪物</b>：自爆蟲、治療祭司、護盾衛、瞬移幽靈、召喚師、冰霜精等 14 種行為，後期關卡還有毒池、縮圈、狂風等規則變化。<br>
-      <b>怪物變體</b>：第 4 關起（無限模式約 6 分鐘後）一般怪物可能帶行為變體（頭頂標籤辨識，外觀不變）：<b>衝鋒者</b>接近後先蓄力預警再直線衝刺，衝完會疲勞減速；<b>守護者</b>展開金色光環，範圍內其他怪物受傷大減（不疊加、對 Boss 無效），先殺它光環就消失；<b>爆裂者</b>血量過低或被擊殺時閃爍預警後自爆，看到紅色預警圈立刻走開，全身而退有成就。<br>
-      <b>新武器</b>：<b>冥河鎖鏈</b>（累計擊殺 6,000 隻解鎖）鎖鏈在敵群間跳躍連鎖，進化「冥河拘魂索」命中定身；<b>日蝕法陣</b>（通關 4 關解鎖）在身周展開擴散衝擊環擊退敵人，進化「永夜日蝕」雙重衝擊環＋環上持續傷害。兩把都只能在局內升級三選一取得，不能選為初始武器。<br>
+      <b>怪物變體</b>：第 4 關起（無限模式約 6 分鐘後）一般怪物可能帶行為變體（頭頂標籤辨識，外觀不變）：<b>衝鋒者</b>接近後先蓄力預警再直線衝刺，衝完會疲勞減速；<b>守護者</b>展開金色光環，範圍內其他怪物受傷大減（不疊加、對 Boss 無效），先殺它光環就消失；<b>爆裂者</b>血量過低或被擊殺時閃爍預警後自爆，看到紅色預警圈立刻走開，全身而退有成就；<b>治療者</b>（綠色十字標籤，第 6 關起逐步混入、占比上限約 4%、同時在場上限 3 隻，無限模式約 5 分鐘後出現）每約 4 秒先亮綠色光圈預警，再治療半徑內友軍怪物（不治療 Boss 與自己、精英治療量減半且有上限），優先擊殺它。第 7 關起再混入<b>召喚者</b>（紫色「召」標籤、占比上限約 3%、同時在場上限 2 隻，無限模式約 6 分鐘後出現）：每約 6 秒先亮紫色預警圈，再召喚 2～3 隻小怪（同時在場召喚物上限 12 隻）；召喚物<b>不掉金幣、不掉寶箱、經驗只有正常同種怪的 30%</b>，召喚者死亡後已召喚的怪保留但不再補，先殺召喚者。第 9 關起再混入<b>潛伏者</b>（藍色「潛」標籤、占比上限約 4%、同時在場上限 4 隻，無限模式約 8 分鐘後出現）：距離你較遠時半透明（約 35% 不透明度）且移速 +10%，進入約 220px 內恢復完全不透明並短暫加速衝向你（約 1.2 秒，之後冷卻約 5 秒），頭頂標籤一直可見、不是完全隱形。<br>
+      <b>共鳴</b>：局內同時持有特定<b>武器＋被動</b>配對即自動啟動共鳴（武器進化後視為原武器、不中斷），共 8 組：霜刑（寒冰飛鏢＋處刑紋章）、荊棘旋風（環繞利刃＋荊棘甲）、瘴氣擴散（毒霧瓶＋擴散核心）、磁暴（電磁脈衝＋磁力核心）、冥運（冥河鎖鏈＋幸運四葉草）、永夜不屈（日蝕法陣＋不屈心核）、星運回旋（星屑回旋鏢＋幸運四葉草，回程暴擊傷害 +0.8 倍）、引力擴散（重力井＋擴散核心，重力井與結束爆發範圍 +30%，未進化結束也有小範圍爆發）。升級三選一若選了能湊成共鳴，卡片會標示「可共鳴」；發現後效果永久記錄在圖鑑「共鳴」頁（未發現只顯示配對、效果遮住）。共鳴不給金幣。<br>
+      <b>夜幕契約</b>：出戰分頁可簽 <b>0～2 個</b>契約同時生效（點 chip 切換，選滿再點新的會替換最舊的；選擇會記住，關卡與無限模式都可用）。共 6 種：<b>疾風夜</b>怪物移速 +15%、經驗 +15%；<b>厚甲夜</b>怪物生命 +25%、經驗 +20%；<b>狂潮夜</b>刷怪頻率 +20%（同屏上限不變）、經驗 +20%；<b>脆弱之軀</b>你承受傷害 +25%、經驗 +25%；<b>枯竭之夜</b>愛心與所有回血效果 -50%、經驗 +20%；<b>精英之夜</b>精英出現頻率 ×2、經驗 +15%，但多出來的契約精英<b>不掉寶箱與金幣</b>（原本的精英照常掉）。經驗加成疊加<b>上限 +50%</b>，契約<b>不加金幣、不降商店價、不放寬掉落</b>，Boss 獎勵不變。完成判定：關卡模式擊殺 Boss 通關、無限模式存活滿 10 分鐘；完成紀錄與 4 個契約成就見圖鑑「契約」頁。<br>
+      <b>Boss 二階段</b>：Boss 血量低於 35% 時進入<b>狂怒</b>（每隻 Boss 每局只觸發一次，頭頂紅色「狂怒」標籤）：移動速度與攻擊／技能頻率提升約 25–30%，觸發當下召喚一波小怪（上限 12 隻、受同屏上限約束），獎勵不變。<br>
+      <b>新武器</b>：<b>冥河鎖鏈</b>（累計擊殺 6,000 隻解鎖）鎖鏈在敵群間跳躍連鎖，進化「冥河拘魂索」命中定身；<b>日蝕法陣</b>（通關 4 關解鎖）在身周展開擴散衝擊環擊退敵人，進化「永夜日蝕」雙重衝擊環＋環上持續傷害；<b>星屑回旋鏢</b>（累計擊殺 12,000 隻解鎖）飛出再回到身邊，去程與回程各命中一次、回程傷害更高，升滿 Lv.5＋致命直覺進化「星河回旋」（回程必定暴擊、軌跡加寬）；<b>重力井</b>（通關 12 關解鎖）在敵群較密處生成，持續把普通敵人拉向中心並造成持續傷害（精英拉力大幅減弱、Boss 不受拉力），升滿 Lv.5＋磁力核心進化「坍縮奇點」（範圍與拉力提升，結束時坍縮爆發＋擊退）。都只能在局內升級三選一取得，不能選為初始武器。<br>
       <b>精英怪</b>：頭上有皇冠、體型較大，擊殺掉<b>寶箱</b>，開箱有金幣／回血／免費升級／全屏清怪等獎勵。精英帶隨機<b>詞綴</b>（頭頂標籤＋描邊光暈，後期關卡可帶 2 個）：<b>迅捷</b>移速大增、血量略降；<b>堅甲</b>受傷減免、移速略降；<b>分裂</b>死亡時分裂出同種小怪；<b>狂暴</b>血量越低移速與攻擊越高。擊殺帶詞綴精英給額外經驗。<br>
       <b>夜幕事件</b>：每局約在關卡進度 27%／55%／82% 隨機觸發（同一局不重複；無限模式周期觸發），持續約 24～40 秒，畫面頂部橫幅顯示倒數：<b>血月狂潮</b>怪物移速與刷怪密度上升、經驗 +50%（金幣不變）；<b>寶箱獵夜</b>精英怪頻繁出現且擊殺必掉寶箱；<b>靜夜獵殺</b>怪物血量 +35%，但你的暴擊率 +18%、暴擊傷害 +0.6 倍。事件與詞綴詳情見圖鑑「夜幕」頁。<br>
-      <b>關卡</b>：共 12 關，撐到時限結束 Boss 現身（每關 Boss 技能不同），擊殺通關並解鎖下一關。<b>無限模式</b>難度無上限，每 3 分鐘一隻 Boss，挑戰最佳紀錄。<br>
+      <b>關卡</b>：共 14 關，撐到時限結束 Boss 現身（每關 Boss 技能不同），擊殺通關並解鎖下一關。第 13 關「霧鎖鐘樓」規則<b>鐘聲</b>：每 45 秒敲鐘，敲鐘前 2 秒橫幅＋畫面邊緣預警，鐘響後全場怪物加速 6 秒、期間擊殺經驗 +50%（金幣不變），霧氣濃度隨時間脈動。第 14 關「鏡像深淵」規則<b>鏡像裂隙</b>：每 60 秒在你附近開啟裂隙（先有預警圈），刷出一隻雙詞綴鏡像精英（同時最多 1 隻、Boss 戰期間暫停刷新），擊殺給大量經驗與回血，不掉額外金幣。<b>無限模式</b>難度無上限，每 3 分鐘一隻 Boss，挑戰最佳紀錄。<br>
       <b>金幣</b>：結算後存入錢包，在「商店」分頁買永久強化，之後每一局都生效。進度自動保存在這台裝置，完全不用網路。<br>
       <span style="color:#8fa89a;font-size:12px">部分貼圖與音效素材：Kenney（kenney.nl）CC0 授權，已打包進遊戲，離線可玩。</span>
     </div>
@@ -661,14 +760,17 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SAVE_KEY = "geCaoWuShuangSaveV1";
 let save = { unlocked:1, cleared:[], gold:0, meta:{}, best:{time:0,kills:0,level:0}, totalKills:0, runs:0, muted:false,
   character:"reaper", startWeapon:"slash", achievements:{}, stats:{chests:0,bosses:0,evolutions:0,bestCombo:0,bestRunLevel:0,bestRunKills:0,charClears:{},
-    eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0},
-  codex:{chars:{reaper:1},weapons:{},passives:{},monsters:{},seenNew:[],init:false}, talents:{} };
+    eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0,executionKills:0,undyingTriggers:0,
+    bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0},
+  contracts:[],
+  codex:{chars:{reaper:1},weapons:{},passives:{},monsters:{},resonances:{},seenNew:[],init:false}, talents:{} };
 try { const raw = localStorage.getItem(SAVE_KEY);
   if (raw){ const old=JSON.parse(raw);
     save = Object.assign(save, old);
     save.best = Object.assign({time:0,kills:0,level:0}, old.best||{});
     save.stats = Object.assign({chests:0,bosses:0,evolutions:0,bestCombo:0,bestRunLevel:0,bestRunKills:0,charClears:{},
-      eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0}, old.stats||{});
+      eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0,executionKills:0,undyingTriggers:0,
+      bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0}, old.stats||{});
     save.stats.charClears = save.stats.charClears||{};
     /* 夜幕事件/詞綴新欄位：舊存檔自動補預設值，不動金幣/解鎖/既有進度 */
     save.stats.eventsSeen = save.stats.eventsSeen||{};
@@ -680,6 +782,24 @@ try { const raw = localStorage.getItem(SAVE_KEY);
     save.stats.guardianKills = save.stats.guardianKills||0;
     save.stats.burstEscapes = save.stats.burstEscapes||0;
     save.stats.eliteKills = save.stats.eliteKills||0;
+    /* 處刑紋章/不屈心核新欄位：舊存檔自動補預設值 */
+    save.stats.executionKills = save.stats.executionKills||0;
+    save.stats.undyingTriggers = save.stats.undyingTriggers||0;
+    /* 共鳴/治療者新欄位：舊存檔自動補預設值，不動金幣/解鎖/既有進度 */
+    save.stats.bestRunResonances = save.stats.bestRunResonances||0;
+    save.stats.medicKills = save.stats.medicKills||0;
+    /* 連斬/召喚者/潛伏者新欄位：舊存檔生涯最高連斬與擊殺數預設 0，不動金幣/解鎖/既有進度 */
+    save.stats.bestStreak = save.stats.bestStreak||0;
+    save.stats.summonerKills = save.stats.summonerKills||0;
+    save.stats.lurkerKills = save.stats.lurkerKills||0;
+    /* 夜幕契約新欄位：舊存檔預設無契約、完成數 0，不動金幣/解鎖/既有進度（合法性在 selectedContracts 再驗） */
+    if (!Array.isArray(save.contracts)) save.contracts=[];
+    save.stats.contractCompletions = save.stats.contractCompletions||0;
+    save.stats.contractDoubleCompletions = save.stats.contractDoubleCompletions||0;
+    save.stats.contractFearlessCompletions = save.stats.contractFearlessCompletions||0;
+    if (!save.stats.contractById || typeof save.stats.contractById!=="object") save.stats.contractById={};
+    /* 重力井新欄位：舊存檔擊殺累計預設 0，不動金幣/解鎖/既有進度 */
+    save.stats.gravityKills = save.stats.gravityKills||0;
     save.achievements = old.achievements||{};
     save.meta = old.meta||{}; save.cleared = old.cleared||[];
     save.talents = old.talents||{};
@@ -687,17 +807,25 @@ try { const raw = localStorage.getItem(SAVE_KEY);
     if (!old.startWeapon)
       save.startWeapon={reaper:"slash",witch:"meteor",knight:"orbit",assassin:"dagger",frostmage:"frost",engineer:"turret"}[save.character]||"slash";
     if (old.codex){
-      save.codex = Object.assign({chars:{reaper:1},weapons:{},passives:{},monsters:{},seenNew:[],init:false}, old.codex);
+      save.codex = Object.assign({chars:{reaper:1},weapons:{},passives:{},monsters:{},resonances:{},seenNew:[],init:false}, old.codex);
       save.codex.chars = save.codex.chars||{reaper:1};
       save.codex.weapons = save.codex.weapons||{};
       save.codex.passives = save.codex.passives||{};
       save.codex.monsters = save.codex.monsters||{};
+      save.codex.resonances = save.codex.resonances||{}; /* 共鳴發現紀錄：舊存檔預設空 */
       save.codex.seenNew = save.codex.seenNew||[];
     }
+    if (!save.codex.resonances) save.codex.resonances={};
   } } catch(e){}
 /* 舊存檔遷移：依既有紀錄推定已解鎖內容，不清金幣/關卡/商店；推不出的從現在累計 */
 function migrateCodex(){
   const cx=save.codex;
+  /* 關卡擴充遷移：依已通關進度推定解鎖（舊版 unlocked 上限 12，已通關第 12 關者直接可進第 13 關），不動金幣/其他進度 */
+  if (typeof LEVELS!=="undefined"){
+    const maxCleared = save.cleared.length ? Math.max.apply(null,save.cleared) : -1;
+    const shouldUnlock = clamp(Math.max(save.unlocked||1, maxCleared+2), 1, LEVELS.length);
+    if (shouldUnlock!==save.unlocked){ save.unlocked=shouldUnlock; persist(); }
+  }
   if (cx.init) return;
   cx.init=true;
   const played = save.runs>0 || save.totalKills>0;
@@ -753,6 +881,10 @@ const ICONS = {
   clover:'<circle cx="8.6" cy="8.6" r="4.6" fill="#fff"/><circle cx="15.4" cy="8.6" r="4.6" fill="#fff"/><circle cx="8.6" cy="15" r="4.6" fill="#fff"/><circle cx="15.4" cy="15" r="4.6" fill="#fff"/><path d="M12 13 Q13.5 18 11 21.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
   chain:'<g fill="none" stroke="#fff" stroke-width="2.6"><ellipse cx="7" cy="17" rx="4.6" ry="3.2" transform="rotate(-45 7 17)"/><ellipse cx="12" cy="12" rx="4.6" ry="3.2" transform="rotate(-45 12 12)"/><ellipse cx="17" cy="7" rx="4.6" ry="3.2" transform="rotate(-45 17 7)"/></g>',
   eclipse:'<circle cx="12" cy="12" r="6.4" fill="rgba(0,0,0,.45)"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="2.2"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M19.2 4.8l-2.1 2.1M6.9 17.1l-2.1 2.1"/></g>',
+  execution:'<path d="M5 3h14v3H5Z" fill="#fff"/><path d="M12 6v5" stroke="#fff" stroke-width="2.6"/><path d="M6 11h12l-2.2 6.5a4.4 4.4 0 0 1-7.6 0Z" fill="#fff"/><path d="M9.5 20.5h5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  undying:'<path d="M12 21C6 16.5 3 13.2 3 9.3 3 6.4 5.2 4.5 7.8 4.5c1.7 0 3.3.9 4.2 2.3.9-1.4 2.5-2.3 4.2-2.3 2.6 0 4.8 1.9 4.8 4.8 0 3.9-3 7.2-9 11.7Z" fill="#fff"/><circle cx="12" cy="11" r="3.4" fill="rgba(120,20,20,.65)"/><circle cx="12" cy="11" r="1.5" fill="#ffe27a"/>',
+  stardust:'<path d="M4 6 Q14 2 21 10 Q13 10 8 15 Q5 11 4 6Z" fill="#fff"/><path d="M7 20l1.1-3.2L11.5 16l-2.7 2 .8 3.4-2.6-2-2.6 2 .8-3.4-2.7-2 3.4.8Z" fill="#fff" opacity=".85"/>',
+  gravity:'<circle cx="12" cy="12" r="3" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><circle cx="19" cy="5" r="2" fill="#fff"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
   trophy:'<path d="M6 3h12v5a6 6 0 0 1-12 0Z" fill="#fff"/><path d="M6 5H3.5a2.8 2.8 0 0 0 3 4.4M18 5h2.5a2.8 2.8 0 0 1-3 4.4" stroke="#fff" stroke-width="1.9" fill="none"/><path d="M10.6 13.6h2.8l.5 3.4h-3.8Z" fill="#fff"/><rect x="7.5" y="17.6" width="9" height="2.8" rx="1" fill="#fff"/>'
 };
 const iconSvg = (id,color)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]||ICONS.xp}</svg>`;
@@ -828,10 +960,18 @@ const LEVELS = [
   { name:"終焉深淵", desc:"一切怪種的源頭，狂風呼嘯的最終試煉。", dur:300, boss:"終焉化身・阿撒茲勒", bossType:"brute", bossColor:"#e04a6a",
     ground:["#200a14","#30101f"], decor:"#5e2440", accent:"#ff8ab0", card:"linear-gradient(140deg,#8a1e46,#3d0a20)",
     types:["slime","skeleton","bat","splitter","spitter","charger","bomber","healer","shield","teleporter","summoner","frost","brute"],
-    hpMul:17, dmgMul:2.7, spawnMul:2.05, mod:"wind", modDesc:"規則：狂風周期性改變方向，推動你與所有怪物" }
+    hpMul:17, dmgMul:2.7, spawnMul:2.05, mod:"wind", modDesc:"規則：狂風周期性改變方向，推動你與所有怪物" },
+  { name:"霧鎖鐘樓", desc:"濃霧鎖住的古鐘樓，鐘聲一響，霧中怪群齊齊加速。行為變體與詞綴精英混雜其中。", dur:300, boss:"霧鐘司祭・莫羅", bossType:"healer", bossColor:"#b8d8e8",
+    ground:["#141c22","#1e2a33"], decor:"#3a4f5e", accent:"#b8d8e8", card:"linear-gradient(140deg,#3d5a6e,#16242e)",
+    types:["skeleton","bat","shield","healer","teleporter","charger","brute"], hpMul:19.5, dmgMul:2.85, spawnMul:2.12, mod:"bell",
+    modDesc:"規則：鐘聲每 45 秒敲響（前 2 秒預警），全場怪物加速 6 秒、期間擊殺經驗 +50%（金幣不變），霧氣脈動" },
+  { name:"鏡像深淵", desc:"深淵裂隙映出你的倒影，雙詞綴鏡像精英自裂隙中踏出。", dur:330, boss:"鏡淵主宰・雙面者", bossType:"teleporter", bossColor:"#d8b8ff",
+    ground:["#100a24","#1c1238"], decor:"#3d2a6e", accent:"#d8b8ff", card:"linear-gradient(140deg,#5e3aa8,#241243)",
+    types:["teleporter","summoner","frost","shield","charger","bomber","healer","brute"], hpMul:22.5, dmgMul:3.0, spawnMul:2.2, mod:"mirror",
+    modDesc:"規則：鏡像裂隙每 60 秒開啟（先有預警圈），刷出雙詞綴鏡像精英（同時最多 1 隻，Boss 戰暫停），擊殺給大量經驗與回血、不掉額外金幣" }
 ];
 /* 每關 Boss 專屬技能（不重複） */
-const BOSS_SKILLS = ["summon","ring","poison","meteor","frostnova","spiral","poison","shieldwall","meteor","teleport","gravity","enrage"];
+const BOSS_SKILLS = ["summon","ring","poison","meteor","frostnova","spiral","poison","shieldwall","meteor","teleport","gravity","enrage","shieldwall","teleport"];
 const BOSS_SKILL_DESC = { summon:"召喚怪群", ring:"環形彈幕", poison:"毒池擴散", meteor:"隕石雨", frostnova:"冰霜新星緩速",
   spiral:"螺旋彈幕", shieldwall:"護盾＋召喚護衛", teleport:"瞬移重擊", gravity:"重力牽引", enrage:"狂怒召喚精英" };
 const WEAPONS = {
@@ -872,7 +1012,11 @@ const WEAPONS = {
   chain:     { name:"冥河鎖鏈", evo:"冥河拘魂索", color:"#6ae8d8", bg:"linear-gradient(140deg,#1e7a6e,#0a3530)",
                desc:l=>l>=6?"進化！拘魂索跳躍次數大增，命中短暫定身敵人":"冥河鎖鏈鎖定最近敵人，在敵群間跳躍連鎖（跳躍次數與傷害隨等級成長）" },
   eclipse:   { name:"日蝕法陣", evo:"永夜日蝕", color:"#c9a8ff", bg:"linear-gradient(140deg,#4a2e7a,#160a30)",
-               desc:l=>l>=6?"進化！雙重衝擊環接連擴散，環上持續灼傷敵人":"在身周展開擴散衝擊環，環面掃過的敵人受傷並被擊退（半徑與傷害隨等級成長）" }
+               desc:l=>l>=6?"進化！雙重衝擊環接連擴散，環上持續灼傷敵人":"在身周展開擴散衝擊環，環面掃過的敵人受傷並被擊退（半徑與傷害隨等級成長）" },
+  stardust:  { name:"星屑回旋鏢", evo:"星河回旋", color:"#ffd1f2", bg:"linear-gradient(140deg,#a83a8a,#3d0f38)",
+               desc:l=>l>=6?"進化！回程必定暴擊且飛行軌跡加寬，去程與回程各命中一次":"擲出回旋鏢飛出再回到身邊，去程命中、回程傷害更高（同一敵人去／回各最多命中一次）；升級增加數量、傷害與飛行距離" },
+  gravity:   { name:"重力井",   evo:"坍縮奇點", color:"#b79aff", bg:"linear-gradient(140deg,#3a2a8a,#0c1030)",
+               desc:l=>l>=6?"進化！範圍與拉力提升，結束時坍縮爆發造成範圍傷害並擊退":"在敵群較密處生成重力井，持續把普通敵人拉向中心並造成持續傷害（精英拉力大幅減弱、Boss 不受拉力、只吃傷害）" }
 };
 /* ---- 武器系統：欄位上限、進化配方（滿級 Lv.5＋配對被動）、解鎖條件 ---- */
 const WEAPON_SLOTS=4, PASSIVE_SLOTS=4, WEAPON_MAX_LV=5, WEAPON_EVO_LV=6;
@@ -934,10 +1078,16 @@ const WEAPON_META={
                       prog:()=>[Math.min(save.totalKills,6000),6000]} },
   eclipse:  { evoPassive:"area",     stat:"傷害 48 起・冷卻 3.1 秒・擴散衝擊環擊退",
               unlock:{desc:"通關任意 4 個關卡", celebrate:true, test:()=>save.cleared.length>=4,
-                      prog:()=>[Math.min(save.cleared.length,4),4]} }
+                      prog:()=>[Math.min(save.cleared.length,4),4]} },
+  stardust: { evoPassive:"crit",     stat:"去程傷害 34 起・回程約 1.6 倍・冷卻 2.1 秒・去／回各命中一次",
+              unlock:{desc:"累計擊殺 12,000 隻怪物", celebrate:true, test:()=>save.totalKills>=12000,
+                      prog:()=>[Math.min(save.totalKills,12000),12000]} },
+  gravity:  { evoPassive:"magnet",   stat:"持續傷害每秒 36 起・冷卻 4.6 秒・持續約 3.2 秒・同場上限 2（進化 3）",
+              unlock:{desc:"通關 12 個關卡", celebrate:true, test:()=>save.cleared.length>=12,
+                      prog:()=>[Math.min(save.cleared.length,12),12]} }
 };
 for(const id in WEAPON_META) Object.assign(WEAPONS[id],WEAPON_META[id]);
-/* 初始武器自選池：只有 3 把基礎武器（預設全開任選）；其餘 16 把只能局內升級三選一取得 */
+/* 初始武器自選池：只有 3 把基礎武器（預設全開任選）；其餘 18 把只能局內升級三選一取得 */
 const START_WEAPONS=["slash","shard","orbit"];
 function isStartWeapon(id){ return START_WEAPONS.includes(id); }
 function weaponUnlocked(id){
@@ -1053,7 +1203,7 @@ const ACHIEVEMENTS = [
   { id:"kills10000", name:"萬人斬",     desc:"累計擊殺 10,000 隻怪物",     reward:150, goal:10000, val:()=>save.totalKills },
   { id:"clear1",     name:"草原霸主",   desc:"通關第 1 關",                reward:25,  goal:1,     val:()=>save.cleared.includes(0)?1:0 },
   { id:"clear6",     name:"虛空行者",   desc:"通關第 6 關",                reward:100, goal:1,     val:()=>save.cleared.includes(5)?1:0 },
-  { id:"clearAll",   name:"深淵征服者", desc:"通關全部 12 關",             reward:400, goal:12,    val:()=>save.cleared.length },
+  { id:"clearAll",   name:"深淵征服者", desc:"通關全部 14 關",             reward:400, goal:14,    val:()=>save.cleared.length },
   { id:"boss5",      name:"屠龍者",     desc:"累計擊殺 5 隻 Boss",         reward:60, goal:5,     val:()=>save.stats.bosses },
   { id:"chest10",    name:"寶箱獵人",   desc:"累計開啟 10 個精英寶箱",     reward:50, goal:10,    val:()=>save.stats.chests },
   { id:"evo1",       name:"進化之光",   desc:"讓任一武器進化",             reward:40,  goal:1,     val:()=>save.stats.evolutions },
@@ -1072,7 +1222,28 @@ const ACHIEVEMENTS = [
   { id:"chainUnlock", name:"冥河引渡",  desc:"解鎖武器「冥河鎖鏈」",        reward:60, goal:1,   val:()=>weaponUnlocked("chain")?1:0 },
   { id:"eclipseUnlock",name:"日蝕降臨", desc:"解鎖武器「日蝕法陣」",        reward:60, goal:1,   val:()=>weaponUnlocked("eclipse")?1:0 },
   { id:"guardian25",  name:"光環終結者",desc:"累計擊殺 25 隻守護者變體",    reward:60, goal:25,  val:()=>save.stats.guardianKills||0 },
-  { id:"burstEscape15",name:"全身而退", desc:"在爆裂者預警中走出爆炸範圍 15 次", reward:50, goal:15, val:()=>save.stats.burstEscapes||0 }
+  { id:"burstEscape15",name:"全身而退", desc:"在爆裂者預警中走出爆炸範圍 15 次", reward:50, goal:15, val:()=>save.stats.burstEscapes||0 },
+  { id:"clear13",     name:"霧鐘敲響",   desc:"通關第 13 關「霧鎖鐘樓」",     reward:150, goal:1,   val:()=>save.cleared.includes(12)?1:0 },
+  { id:"clear14",     name:"鏡淵破影",   desc:"通關第 14 關「鏡像深淵」",     reward:200, goal:1,   val:()=>save.cleared.includes(13)?1:0 },
+  { id:"execution150",name:"處刑者",     desc:"累計以處刑紋章加成擊殺 150 隻怪物", reward:80, goal:150, val:()=>save.stats.executionKills||0 },
+  { id:"undying10",   name:"不屈之心",   desc:"不屈心核累計觸發 10 次",       reward:80,  goal:10,  val:()=>save.stats.undyingTriggers||0 },
+  { id:"resonance1",  name:"初次共鳴",   desc:"首次啟動任一組共鳴",          reward:40,  goal:1,   val:()=>Object.keys(save.codex.resonances||{}).length },
+  { id:"resonance3run",name:"三重共鳴",  desc:"一局同時啟動 3 組共鳴",        reward:80,  goal:3,   val:()=>Math.max(save.stats.bestRunResonances||0, G&&G.resonances?Object.keys(G.resonances).length:0) },
+  { id:"resonanceAll",name:"共鳴大師",   desc:"發現全部 8 組共鳴",            reward:150, goal:8,   val:()=>Object.keys(save.codex.resonances||{}).length },
+  { id:"medic30",     name:"斷絕生機",   desc:"累計擊殺 30 隻治療者變體",     reward:60,  goal:30,  val:()=>save.stats.medicKills||0 },
+  { id:"contract1",   name:"初簽契約",   desc:"完成 1 次契約局（通關或無限存活 10 分鐘）", reward:0, goal:1,  val:()=>save.stats.contractCompletions||0 },
+  { id:"contractDouble",name:"雙重契約", desc:"同時帶 2 個契約完成 1 局",     reward:0,  goal:1,   val:()=>save.stats.contractDoubleCompletions||0 },
+  { id:"contract10",  name:"契約獵手",   desc:"累計完成 10 次契約局",         reward:0, goal:10,  val:()=>save.stats.contractCompletions||0 },
+  { id:"contractFearless",name:"無畏之夜",desc:"脆弱之軀＋枯竭之夜同時完成 1 局", reward:0, goal:1, val:()=>save.stats.contractFearlessCompletions||0 },
+  { id:"streak150",   name:"連斬收割者", desc:"單局最高連斬達 150",           reward:0, goal:150, val:()=>Math.max(save.stats.bestStreak||0, G?Math.floor(G.maxStreak||0):0) },
+  { id:"streak300",   name:"三百夜斬",   desc:"單局最高連斬達 300",           reward:0, goal:300, val:()=>Math.max(save.stats.bestStreak||0, G?Math.floor(G.maxStreak||0):0) },
+  { id:"summoner30",  name:"斷絕召喚",   desc:"累計擊殺 30 隻召喚者變體",     reward:0, goal:30,  val:()=>save.stats.summonerKills||0 },
+  { id:"lurker50",    name:"揪出潛伏者", desc:"累計擊殺 50 隻潛伏者變體",     reward:0, goal:50,  val:()=>save.stats.lurkerKills||0 },
+  { id:"stardustUnlock",name:"星屑歸航", desc:"解鎖武器「星屑回旋鏢」",       reward:0, goal:1,   val:()=>weaponUnlocked("stardust")?1:0 },
+  { id:"gravityUnlock", name:"重力初現", desc:"解鎖武器「重力井」",           reward:0, goal:1,   val:()=>weaponUnlocked("gravity")?1:0 },
+  { id:"starGravityEvo",name:"星河坍縮", desc:"進化出「星河回旋」或「坍縮奇點」任一", reward:0, goal:1,
+    val:()=>((save.codex.weapons.stardust&&save.codex.weapons.stardust.evo)||(save.codex.weapons.gravity&&save.codex.weapons.gravity.evo))?1:0 },
+  { id:"gravity300",    name:"引力收割", desc:"用重力井累計擊殺 300 隻怪物",   reward:0, goal:300, val:()=>save.stats.gravityKills||0 }
 ];
 let achToastQueue=[];
 function checkAchievements(){
@@ -1082,7 +1253,7 @@ function checkAchievements(){
     if (v>=a.goal){
       save.achievements[a.id]=Date.now();
       save.gold+=a.reward; persist();
-      achToastQueue.push("🏆 成就解鎖："+a.name+"（+"+a.reward+" 金幣，+1 天賦點）");
+      achToastQueue.push("🏆 成就解鎖："+a.name+(a.reward?"（+"+a.reward+" 金幣，+1 天賦點）":"（+1 天賦點，不加金幣）"));
       markNew("ach:"+a.id);
       SFX.play("chest");
     }
@@ -1103,7 +1274,9 @@ const PASSIVES = {
   vamp:     { name:"嗜血印記",   color:"#ff5a7a", bg:"linear-gradient(140deg,#a81e3a,#57101f)", desc:"擊殺回復生命（每級 +0.12，精英/Boss 更多）" },
   area:     { name:"擴散核心",   color:"#8ad8ff", bg:"linear-gradient(140deg,#2a7ab8,#123a5e)", desc:"武器範圍 +9%" },
   thorns:   { name:"荊棘甲",     color:"#8ae05a", bg:"linear-gradient(140deg,#4a7a2a,#1e3d0c)", desc:"受擊時反彈傷害給攻擊者（Lv.1 反彈 55% 原始傷害＋14，升級提高反傷，Lv.5 反彈 155%＋38）" },
-  clover:   { name:"幸運四葉草", color:"#5ae08a", bg:"linear-gradient(140deg,#2a9e5e,#0f4a2e)", desc:"暴擊率 +4%，寶箱開出免費升級（武器／被動）的機率提升（不提高金幣量）" }
+  clover:   { name:"幸運四葉草", color:"#5ae08a", bg:"linear-gradient(140deg,#2a9e5e,#0f4a2e)", desc:"暴擊率 +4%，寶箱開出免費升級（武器／被動）的機率提升（不提高金幣量）" },
+  execution:{ name:"處刑紋章",   color:"#ff8a5a", bg:"linear-gradient(140deg,#b83a1e,#571a08)", desc:"對生命低於 30% 的敵人傷害 +18%（Lv.5 共 +90%）" },
+  undying:  { name:"不屈心核",   color:"#ffd76a", bg:"linear-gradient(140deg,#a83a3a,#57101f)", desc:"受到致命傷害時保留 1 點生命並無敵 2.5 秒；冷卻 Lv.1 90 秒、每升一級縮短 12 秒（Lv.5 為 42 秒）" }
 };
 /* ---------- 夜幕事件 / 精英詞綴 ---------- */
 const NIGHT_EVENTS = {
@@ -1130,8 +1303,216 @@ const VARIANTS = {
   guardian: { name:"守護者", color:"#ffd76a", glyph:"守",
               desc:"展開金色減傷光環（地面光環圈顯示範圍），範圍內其他怪物受傷大減；光環不疊加、對 Boss 無效、對精英大幅減弱。優先擊殺守護者，光環立刻消失。" },
   burster:  { name:"爆裂者", color:"#ff5a3c", glyph:"爆",
-              desc:"血量低於 25% 或被擊殺時會閃爍預警後自爆（紅色預警圈顯示爆炸範圍），走出圈外即可全身而退。自爆不掉金幣。" }
+              desc:"血量低於 25% 或被擊殺時會閃爍預警後自爆（紅色預警圈顯示爆炸範圍），走出圈外即可全身而退。自爆不掉金幣。" },
+  medic:    { name:"治療者", color:"#5ae08a", glyph:"✚",
+              desc:"綠色十字標籤與光環（外觀不變）。每約 4 秒先亮綠色光圈預警，再治療半徑內友軍怪物；不治療 Boss、不治療自己，精英治療量減半且有上限，避免打不死。第 6 關起逐步混入（占比上限約 4%、同時在場上限 3 隻），無限模式約 5 分鐘後出現。優先擊殺它。" },
+  summoner: { name:"召喚者", color:"#c49aff", glyph:"召",
+              desc:"紫色標籤與光環（外觀不變）。每約 6 秒先亮紫色預警圈，再召喚 2～3 隻既有小怪（同時在場召喚物上限 12 隻、受同屏上限約束）；召喚物不掉金幣、不掉寶箱、經驗只有正常同種怪的 30%，治療者也不治療召喚物。召喚者死亡後已召喚的怪保留但不再補。第 7 關起逐步混入（占比上限約 3%、同時在場上限 2 隻），無限模式約 6 分鐘後出現；Boss 與精英不帶此變體。優先擊殺它，別讓怪越召越多。" },
+  lurker:   { name:"潛伏者", color:"#8ad8ff", glyph:"潛",
+              desc:"藍色標籤（外觀不變、標籤一直可見）。距離你較遠時半透明（約 35% 不透明度）且移速 +10%；進入約 220px 內恢復完全不透明，並短暫加速直線衝向你（約 1.2 秒，之後冷卻約 5 秒才會再衝）。第 9 關起逐步混入（占比上限約 4%、同時在場上限 4 隻），無限模式約 8 分鐘後出現；精英與 Boss 不帶此變體。看到標籤靠近就橫移躲開衝刺。" }
 };
+/* ---------- 共鳴系統（局內武器＋被動配對，進化後武器視為原武器） ---------- */
+const RESONANCES = [
+  { id:"frostExecution", name:"霜刑",     weapon:"shard",   passive:"execution", color:"#9adcff",
+    desc:"對被寒冰緩速／凍結的敵人傷害 +25%" },
+  { id:"thornOrbit",     name:"荊棘旋風", weapon:"orbit",   passive:"thorns",    color:"#8ae05a",
+    desc:"荊棘甲反傷命中時額外擊退該敵人（Boss 擊退大幅減弱）" },
+  { id:"miasma",         name:"瘴氣擴散", weapon:"poison",  passive:"area",      color:"#a8f27a",
+    desc:"毒霧範圍 +30%、持續時間 +25%" },
+  { id:"magstorm",       name:"磁暴",     weapon:"emp",     passive:"magnet",    color:"#5ae0ff",
+    desc:"電磁脈衝命中時 20% 機率對附近另一名敵人跳躍電擊（脈衝傷害 40%，每發最多跳 1 次）" },
+  { id:"stygianLuck",    name:"冥運",     weapon:"chain",   passive:"clover",    color:"#6ae8d8",
+    desc:"冥河鎖鏈連鎖目標 +1、鎖鏈暴擊率 +10%" },
+  { id:"eternalUndying", name:"永夜不屈", weapon:"eclipse", passive:"undying",   color:"#c9a8ff",
+    desc:"不屈心核觸發時同時釋放一圈擊退衝擊環（少量非致命傷害，不掉金幣）" },
+  { id:"starLuck",       name:"星運回旋", weapon:"stardust",passive:"clover",    color:"#ffd1f2",
+    desc:"星屑回旋鏢回程暴擊傷害 +0.8 倍（進化「星河回旋」回程必定暴擊，暴傷同步提升）" },
+  { id:"gravitySpread",  name:"引力擴散", weapon:"gravity", passive:"area",      color:"#b79aff",
+    desc:"重力井範圍 +30%，結束爆發範圍同步 +30%（未進化時結束也有小範圍爆發）" }
+];
+function resonanceActive(id){ return !!(G&&G.resonances&&G.resonances[id]); }
+function activeResonanceList(){ return G&&G.resonances?RESONANCES.filter(r=>G.resonances[r.id]):[]; }
+function refreshResonances(announce){
+  if (!G) return;
+  if (!G.resonances) G.resonances={};
+  if (!save.codex.resonances) save.codex.resonances={};
+  let changed=false;
+  for(const r of RESONANCES){
+    const on=!!(G.weapons[r.weapon]&&G.passives[r.passive]);
+    if (on&&!G.resonances[r.id]){
+      G.resonances[r.id]=1; changed=true;
+      const first=!save.codex.resonances[r.id];
+      if (first){ save.codex.resonances[r.id]=1; markNew("resonance:"+r.id); }
+      save.stats.bestRunResonances=Math.max(save.stats.bestRunResonances||0,Object.keys(G.resonances).length);
+      if (announce!==false){
+        showBanner("✦ 共鳴啟動・"+r.name,WEAPONS[r.weapon].name+"＋"+PASSIVES[r.passive].name+" — "+r.desc);
+        showToast("✦ 共鳴「"+r.name+"」啟動"+(first?"（圖鑑新增）":""));
+        addDmgNum(G.p.x,G.p.y-58,"共鳴・"+r.name,r.color,20,true);
+        spawnRing(G.p.x,G.p.y,r.color,150);
+        G.effects.push({kind:"tex",tex:"fx-magic",x:G.p.x,y:G.p.y,r:22,maxR:165,color:r.color,life:0.6,maxLife:0.6,rot:0});
+        SFX.play("resonance");
+      }
+    } else if (!on&&G.resonances[r.id]){ delete G.resonances[r.id]; changed=true; }
+  }
+  if (changed){ persist(); checkAchievements(); updateHud(true); }
+}
+function resonanceHintForChoice(c){
+  if (!G||(c.kind!=="weapon"&&c.kind!=="passive")) return "";
+  let html="";
+  for(const r of RESONANCES){
+    const completes=(c.kind==="weapon"&&r.weapon===c.id&&G.passives[r.passive])||
+                    (c.kind==="passive"&&r.passive===c.id&&G.weapons[r.weapon]);
+    if (!completes) continue;
+    html+=resonanceActive(r.id)
+      ? '<br><b style="color:#d8b8ff">✦ 共鳴中：'+r.name+'</b>'
+      : '<br><b style="color:#d8b8ff">✦ 可共鳴：'+r.name+'</b>';
+  }
+  return html;
+}
+/* ---------- 連斬系統（連續擊殺累積；只給移速/經驗/暴擊，絕不加金幣/不影響寶箱） ---------- */
+const STREAK_TIERS=[
+  { at:30,  name:"夜奔",     fx:"移速 +6%" },
+  { at:80,  name:"獵手",     fx:"經驗 +8%" },
+  { at:150, name:"收割",     fx:"暴擊率 +5%" },
+  { at:300, name:"夜幕主宰", fx:"經驗再 +7%・移速再 +4%" }
+];
+function streakTierOf(v){ let t=0; for(const d of STREAK_TIERS) if (v>=d.at) t++; return t; }
+function streakSpeedMul(){ const t=G?G.streakTier||0:0; return 1+(t>=1?0.06:0)+(t>=4?0.04:0); }
+function streakXpBonus(){ const t=G?G.streakTier||0:0; return Math.min(0.15,(t>=2?0.08:0)+(t>=4?0.07:0)); } /* 連斬經驗上限 +15%，與契約疊加各自上限不變 */
+function streakCritBonus(){ return (G&&G.streakTier>=3)?0.05:0; }
+function addStreakKill(){
+  if (!G) return;
+  G.streak=(G.streak||0)+1; G.streakIdle=0;
+  if (G.streak>G.maxStreak) G.maxStreak=G.streak;
+  const t=streakTierOf(G.streak);
+  if (t>(G.streakTier||0)){
+    G.streakTier=t;
+    const d=STREAK_TIERS[t-1];
+    showBanner("⚔ 連斬・"+d.name,Math.floor(G.streak)+" 連斬・"+d.fx+"（不加金幣）");
+    showToast("⚔ 連斬階梯「"+d.name+"」："+d.fx);
+    addDmgNum(G.p.x,G.p.y-62,"連斬・"+d.name,"#ffb35a",21,true);
+    spawnRing(G.p.x,G.p.y,"#ffb35a",140);
+    SFX.play("streak");
+    checkAchievements();
+    updateHud(true);
+  }
+}
+function updateStreak(dt){
+  if (!G||!(G.streak>0)) return;
+  G.streakIdle=(G.streakIdle||0)+dt; /* 受傷不清零；只有 3 秒未擊殺才開始衰減 */
+  if (G.streakIdle>3){
+    if (!G.streakDecayBase) G.streakDecayBase=G.streak;
+    G.streak*=Math.pow(0.75,dt); /* 約每秒衰減 25%，不瞬間歸零 */
+    if (G.streak<1){ G.streak=0; G.streakTier=0; G.streakDecayBase=0; return; }
+    G.streakTier=streakTierOf(G.streak); /* 衰減掉階時加成同步下降（不跳橫幅） */
+  } else G.streakDecayBase=0;
+}
+
+/* ---------- 夜幕契約（出戰前自選 0～2 個挑戰：只加經驗，不加金幣/不放寬掉落） ---------- */
+const CONTRACTS = {
+  gale:   { name:"疾風夜",   glyph:"風", color:"#5ae0ff", xp:0.15, short:"怪速 +15%",
+            desc:"怪物移動速度 +15%，經驗獲得 +15%。" },
+  thick:  { name:"厚甲夜",   glyph:"甲", color:"#c8d8e8", xp:0.20, short:"怪血 +25%",
+            desc:"怪物生命 +25%，經驗獲得 +20%。" },
+  tide:   { name:"狂潮夜",   glyph:"潮", color:"#ff8a5a", xp:0.20, short:"刷怪 +20%",
+            desc:"刷怪頻率 +20%（同屏怪物上限不變），經驗獲得 +20%。" },
+  frail:  { name:"脆弱之軀", glyph:"脆", color:"#ff5a7a", xp:0.25, short:"受傷 +25%",
+            desc:"你承受的傷害 +25%，經驗獲得 +25%。" },
+  wither: { name:"枯竭之夜", glyph:"枯", color:"#a8d86a", xp:0.20, short:"回血 -50%",
+            desc:"愛心與所有回血效果 -50%，經驗獲得 +20%。" },
+  elite:  { name:"精英之夜", glyph:"冠", color:"#ffd76a", xp:0.15, short:"精英 ×2",
+            desc:"精英怪出現頻率 ×2，經驗獲得 +15%；多出來的契約精英不掉寶箱與金幣（原本的精英照常掉，寶箱與金幣總量不增加）。" }
+};
+let previewContract=null;
+function selectedContracts(){
+  /* 存檔合法化：只留有效 id、去重、最多 2 個（舊存檔預設空陣列） */
+  const raw=Array.isArray(save.contracts)?save.contracts:[];
+  const clean=[];
+  for(const id of raw) if (CONTRACTS[id]&&!clean.includes(id)&&clean.length<2) clean.push(id);
+  if (clean.length!==raw.length||clean.some((id,i)=>id!==raw[i])) save.contracts=clean;
+  return save.contracts.slice();
+}
+function contractXpBonusFor(ids){
+  return Math.min(0.5,(ids||[]).reduce((a,id)=>a+(CONTRACTS[id]?CONTRACTS[id].xp:0),0));
+}
+function contractActive(id){ return !!(G&&G.contracts&&G.contracts.includes(id)); }
+function contractNames(ids){ return (ids||[]).map(id=>CONTRACTS[id].name).join("＋"); }
+function healMul(){ return contractActive("wither")?0.5:1; }
+function healPlayer(amount){
+  if (!G||!(amount>0)) return 0;
+  const v=amount*healMul(); /* 枯竭之夜：所有回血效果減半 */
+  G.p.hp=Math.min(G.p.maxHp,G.p.hp+v);
+  return v;
+}
+function completeContracts(announce){
+  if (!G||!G.contracts||!G.contracts.length||G.contractDone) return false;
+  G.contractDone=true;
+  if (!save.stats.contractById) save.stats.contractById={};
+  for(const id of G.contracts){
+    if (!save.stats.contractById[id]) markNew("contract:"+id);
+    save.stats.contractById[id]=(save.stats.contractById[id]||0)+1;
+  }
+  save.stats.contractCompletions=(save.stats.contractCompletions||0)+1;
+  if (G.contracts.length>=2)
+    save.stats.contractDoubleCompletions=(save.stats.contractDoubleCompletions||0)+1;
+  if (G.contracts.includes("frail")&&G.contracts.includes("wither"))
+    save.stats.contractFearlessCompletions=(save.stats.contractFearlessCompletions||0)+1;
+  persist(); checkAchievements();
+  if (announce==="banner")
+    showBanner("☾ 契約完成",contractNames(G.contracts)+"・無限模式存活 10 分鐘達成");
+  else if (announce==="toast")
+    showToast("☾ 夜幕契約完成："+contractNames(G.contracts)+"（累計 "+save.stats.contractCompletions+" 局）");
+  if (announce){ SFX.play("levelup"); updateHud(true); }
+  return true;
+}
+function toggleContract(id){
+  const sel=selectedContracts();
+  previewContract=id;
+  let msg="";
+  if (sel.includes(id)){
+    save.contracts=sel.filter(x=>x!==id);
+    msg="已取消「"+CONTRACTS[id].name+"」。";
+  } else if (sel.length<2){
+    save.contracts=sel.concat(id);
+    msg="已簽「"+CONTRACTS[id].name+"」："+CONTRACTS[id].short+"・經驗 +"+Math.round(CONTRACTS[id].xp*100)+"%（金幣不變）。";
+  } else {
+    const old=sel[0];
+    save.contracts=[sel[1],id];
+    msg="已選滿：以「"+CONTRACTS[id].name+"」替換最舊的「"+CONTRACTS[old].name+"」。";
+  }
+  persist(); SFX.play("click");
+  renderContracts(msg);
+}
+function renderContracts(msg){
+  const grid=$("contractGrid"); if (!grid) return;
+  const sel=selectedContracts();
+  grid.innerHTML="";
+  for(const id in CONTRACTS){
+    const c=CONTRACTS[id], on=sel.includes(id);
+    const b=document.createElement("button");
+    b.className="contractChip"+(on?" selected":"");
+    b.title=c.name+"："+c.desc+"（經驗加成疊加上限 +50%，不加金幣）";
+    b.setAttribute("aria-pressed",on?"true":"false");
+    if (on) b.style.background="linear-gradient(140deg,"+c.color+"55,rgba(24,14,44,.9))";
+    b.innerHTML='<span class="cName">'+(on?"☾ ":"")+c.name+(on?" ✓":"")+'</span>'+
+      '<span class="cFx">'+c.short+'・經驗 +'+Math.round(c.xp*100)+'%</span>';
+    b.onclick=()=>{ SFX.init(); toggleContract(id); };
+    grid.appendChild(b);
+  }
+  const bonus=Math.round(contractXpBonusFor(sel)*100);
+  $("contractSummary").textContent=sel.length
+    ? "已簽 "+sel.length+" / 2・經驗 +"+bonus+"%（上限 +50%）"
+    : "可選 0～2 個，點 chip 簽訂／取消";
+  $("contractHint").innerHTML=msg
+    ? msg
+    : sel.length
+      ? "已簽：<b>"+contractNames(sel)+"</b>（經驗 +"+bonus+"%，金幣不變）。完成：通關／無限 10 分鐘。"
+      : "未簽契約：只加經驗、不加金幣。完成：通關／無限 10 分鐘。";
+  const note=$("levelContractNote");
+  if (note) note.innerHTML=sel.length
+    ? "☾ 本局契約：<b>"+contractNames(sel)+"</b>（經驗 +"+bonus+"%，金幣不變）・完成：通關或無限存活 10 分鐘"
+    : "☾ 未簽夜幕契約（在「出戰」分頁可選 0～2 個挑戰，只加經驗、不加金幣）";
+}
 /* ---------- 天賦樹（局外特性點：成就/通關給點） ---------- */
 const TALENTS = [
   { id:"t_dmg",   icon:"damage",   name:"收割之力", desc:"每級全傷害 +3%",     max:5 },
@@ -1235,6 +1616,13 @@ const SFX = {
       case "eventChest": [988,1319,1568,2093].forEach((f,i)=>this.tone(f,0.28,"triangle",0.1,null,i*0.1)); this.sample("coin",0.3,1.2); break;
       case "eventSilent": this.tone(523,1.1,"sine",0.11,262); this.tone(784,0.9,"sine",0.06,392,0.18); break;
       case "eventEnd": this.tone(659,0.35,"triangle",0.09); this.tone(523,0.5,"triangle",0.09,null,0.16); break;
+      case "bellWarn": this.sample("bell",0.3,1.05); this.tone(880,0.35,"sine",0.07,660); break;
+      case "bellToll": this.sample("bell",0.65,0.82); this.tone(196,1.1,"sine",0.12,130); this.tone(392,0.8,"triangle",0.05,262,0.04); break;
+      case "rift": this.tone(1244,0.5,"sine",0.09,311); this.tone(622,0.55,"triangle",0.06,156,0.1); this.noise(0.35,0.05,3200); break;
+      case "streak": [440,587,880].forEach((f,i)=>this.tone(f,0.2,"triangle",0.1,null,i*0.07)); this.sample("draw",0.28,1.25); break;
+      case "resonance": [659,988,1319].forEach((f,i)=>this.tone(f,0.34,"sine",0.11,null,i*0.09)); this.tone(1976,0.4,"triangle",0.07,null,0.27); break;
+      case "bossRage": this.sample("bell",0.55,0.55); this.tone(73,0.9,"sawtooth",0.16,49); this.tone(110,0.9,"sawtooth",0.12,73,0.06); this.noise(0.5,0.1,420); break;
+      case "undying": this.sample("bell",0.5,1.25); [659,880,1175,1568].forEach((f,i)=>this.tone(f,0.4,"triangle",0.11,null,i*0.09)); break;
       case "buy": this.tone(988,0.1,"square",0.06); this.tone(1319,0.16,"square",0.06,null,0.08); break;
       case "click": this.tone(660,0.06,"triangle",0.06); break;
     } },
@@ -1457,7 +1845,11 @@ const keys={};
 let joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0};
 
 function newRun(mode,levelIdx){
+  if (mode==="level" && levelIdx+1>save.unlocked){
+    showToast("先通關第 "+levelIdx+" 關解鎖"); SFX.play("hurt"); return;
+  }
   const lv = mode==="level" ? LEVELS[levelIdx] : null;
+  const runContracts = selectedContracts(); /* 本局契約快照（出戰分頁選擇，記住上次） */
   const charId = (CHARACTERS[save.character] && save.codex.chars[save.character]) ? save.character : "reaper";
   const ch = CHARACTERS[charId];
   const p = {
@@ -1465,20 +1857,27 @@ function newRun(mode,levelIdx){
     hp:100,maxHp:100,level:1,xp:0,xpNeed:xpForLevel(1),
     speed:225,magnet:95,regen:0,armor:0,crit:0.05,cdMul:1,dmgMul:1,xpMul:1,goldMul:1,
     iframes:0,dashCd:0,dashCdMax:2.2,dashTime:0,dashDx:1,dashDy:0,hurtFlash:0,walkT:0,slowT:0,areaMul:1,vamp:0,critDmg:2,
-    skillCd:0,skillCdMax:ch.skill.cd,shieldT:0,chargeT:0,chargeDx:1,chargeDy:0
+    skillCd:0,skillCdMax:ch.skill.cd,shieldT:0,chargeT:0,chargeDx:1,chargeDy:0,
+    execLv:0,undyingLv:0,undyingCd:0,undyingCdMax:0,undyingInvT:0
   };
   G = {
     mode, levelIdx, lv, theme: lv||LEVELS[0], themeIdx: levelIdx||0,
     time:0, kills:0, gold:0, p, cam:{x:0,y:0}, shake:0,
     enemies:[], projs:[], eprojs:[], gems:[], pickups:[], parts:[], dmgNums:[], effects:[], zones:[],
     weapons:{}, passives:{}, wTimers:{}, orbitAng:0, charId, ch,
-    turrets:[], meteors:[], ghosts:[], allies:[], axeAng:0, rifle:{mag:0,reloadT:0,shotT:0,flash:0,ang:0}, hazards:[], wind:{ang:0,t:8,str:0}, shrinkR:1e9, modT:6, chargeHit:new Set(),
+    turrets:[], meteors:[], ghosts:[], allies:[], gravityWells:[], axeAng:0, rifle:{mag:0,reloadT:0,shotT:0,flash:0,ang:0}, hazards:[], wind:{ang:0,t:8,str:0}, shrinkR:1e9, modT:6, chargeHit:new Set(),
     hitstop:0, trauma:0, achT:0, comboTier:0,
-    spawnT:0.35, eliteT:30, swarmT:40, bossT: mode==="endless"?170:-1, boss:null, bossSpawned:false,
+    spawnT:0.35, eliteT:runContracts.includes("elite")?15:30, swarmT:40, bossT: mode==="endless"?170:-1, boss:null, bossSpawned:false,
     rerolls:3, pendingLevels:0, paused:false, over:false, settled:false,
     event:null, eventQueue:shuffle(Object.keys(NIGHT_EVENTS)), eventCount:0, lastEventId:null,
     nextEventT: mode==="level" ? lv.dur*0.27 : 120, bloodmoonKills:0,
-    grid:new Map(), auraT:0, dmgDealt:0, dmgTaken:0, chestsOpened:0, maxCombo:0, combo:0, comboT:0
+    grid:new Map(), auraT:0, dmgDealt:0, dmgTaken:0, chestsOpened:0, maxCombo:0, combo:0, comboT:0,
+    streak:0, streakIdle:0, streakTier:0, maxStreak:0, streakDecayBase:0,
+    variantCounts:{charger:0,guardian:0,burster:0,medic:0,summoner:0,lurker:0}, summonedCount:0,
+    bellT:45, bellWarned:false, bellActiveT:0, bellCount:0,
+    riftT:60, riftWarn:null, mirror:null, resonances:{},
+    contracts:runContracts, contractXpBonus:contractXpBonusFor(runContracts),
+    contractDone:false, eliteSpawnCount:0
   };
   checkWeaponUnlocks();
   if (!isStartWeapon(save.startWeapon)){ save.startWeapon="slash"; persist(); }
@@ -1498,9 +1897,11 @@ function newRun(mode,levelIdx){
   $("skillName").textContent=ch.skill.name;
   closeModal();
   $("eventBar").style.display="none"; $("eventTint").style.opacity="0";
+  setBellEdge(null);
   updateLoadout(); updateHud(true);
   showBanner(mode==="level"?("第 "+(levelIdx+1)+" 關"):"無限模式",
-             ch.name+"・初始武器「"+WEAPONS[startWeaponId].name+"」・"+(mode==="level"? lv.name+(lv.modDesc?" — "+lv.modDesc.replace("規則：",""):" — 撐到 Boss 現身") : "活下去，難度無上限"));
+             ch.name+"・初始武器「"+WEAPONS[startWeaponId].name+"」・"+(mode==="level"? lv.name+(lv.modDesc?" — "+lv.modDesc.replace("規則：",""):" — 撐到 Boss 現身") : "活下去，難度無上限")+
+             (runContracts.length?"・☾ 契約："+contractNames(runContracts):""));
   recordWeapon(startWeaponId,false);
   setTimeout(()=>{ if(G&&!G.over) showToast("⚡ 專屬技能「"+ch.skill.name+"」：空白鍵／右下技能鈕施放（衝刺是 Shift）"); },2600);
   SFX.init(); SFX.startBgm();
@@ -1513,7 +1914,7 @@ function applyStats(init){
   const p=G.p, ps=G.passives;
   const oldMax=p.maxHp, mods=G.ch.mods;
   p.maxHp = Math.max(40, 100 + mods.hp + metaRank("maxhp")*15 + (ps.maxhp||0)*25 + talentRank("t_hp")*12);
-  if (!init && p.maxHp>oldMax) p.hp += (p.maxHp-oldMax);
+  if (!init && p.maxHp>oldMax) healPlayer(p.maxHp-oldMax); /* 枯竭之夜減半 */
   p.hp=Math.min(p.hp,p.maxHp);
   p.speed = 228 * mods.speed * (1+metaRank("speed")*0.03) * Math.pow(1.08, ps.speed||0) * (1+talentRank("t_speed")*0.02);
   p.magnet = 98 * mods.magnet * (1+metaRank("magnet")*0.18) * Math.pow(1.45, ps.magnet||0) * (1+talentRank("t_magnet")*0.12);
@@ -1522,6 +1923,10 @@ function applyStats(init){
   p.crit = 0.05 + mods.crit + (ps.crit||0)*0.07 + (ps.clover||0)*0.04 + talentRank("t_crit")*0.02;
   p.thorns = ps.thorns||0;
   p.luck = ps.clover||0;
+  p.execLv = ps.execution||0;
+  p.undyingLv = ps.undying||0;
+  p.undyingCdMax = p.undyingLv ? 90-(p.undyingLv-1)*12 : 0;
+  if (p.undyingCd>p.undyingCdMax) p.undyingCd=p.undyingCdMax;
   p.critDmg = mods.critDmg||2;
   p.cdMul = Math.pow(0.93, ps.cooldown||0);
   p.dmgMul = mods.dmg * (1+metaRank("damage")*0.05) * Math.pow(1.12, ps.damage||0) * (1+talentRank("t_dmg")*0.03);
@@ -1554,9 +1959,9 @@ function spawnPos(minD,maxD){
   return { x:G.p.x+dx*d, y:G.p.y+dy*d };
 }
 function eventActive(id){ return !!(G && G.event && G.event.id===id); }
-function rollAffixes(){
+function rollAffixes(forceCount){
   const late = G.mode==="level" ? G.levelIdx>=7 : G.time>=480;
-  const count = (late && Math.random()<0.4) ? 2 : 1;
+  const count = forceCount || ((late && Math.random()<0.4) ? 2 : 1);
   const picked = shuffle(Object.keys(ELITE_AFFIXES)).slice(0,count);
   for(const a of picked){
     if (!save.stats.affixesSeen[a]){ save.stats.affixesSeen[a]=1; markNew("night:affix:"+a); persist(); }
@@ -1625,14 +2030,59 @@ function variantChance(){
   if (G.time<330) return 0;
   return Math.min(0.16, 0.05+(G.time-330)/2400);
 }
-const VARIANT_CAPS={charger:14,guardian:4,burster:10};
+const VARIANT_CAPS={charger:14,guardian:4,burster:10,medic:3,summoner:2,lurker:4};
+/* 治療者混入：第 6 關起逐步上升、占比上限約 4%；無限模式約 5 分鐘後適用 */
+function medicChance(){
+  if (G.mode==="level"){
+    if (G.levelIdx<5) return 0;
+    return Math.min(0.04,0.016+(G.levelIdx-5)*0.003);
+  }
+  if (G.time<300) return 0;
+  return Math.min(0.04,0.016+(G.time-300)/9000);
+}
+/* 召喚者混入：第 7 關起逐步上升、占比上限約 3%、同場上限 2 隻；無限模式約 6 分鐘後適用 */
+function summonerChance(){
+  if (G.mode==="level"){
+    if (G.levelIdx<6) return 0;
+    return Math.min(0.03,0.012+(G.levelIdx-6)*0.0025);
+  }
+  if (G.time<360) return 0;
+  return Math.min(0.03,0.012+(G.time-360)/12000);
+}
+/* 潛伏者混入：第 9 關起逐步上升、占比上限約 4%、同場上限 4 隻；無限模式約 8 分鐘後適用 */
+function lurkerChance(){
+  if (G.mode==="level"){
+    if (G.levelIdx<8) return 0;
+    return Math.min(0.04,0.016+(G.levelIdx-8)*0.004);
+  }
+  if (G.time<480) return 0;
+  return Math.min(0.04,0.016+(G.time-480)/10000);
+}
 function rollVariant(type,opts){
-  if (opts.elite||opts.boss||opts.splitChild||opts.noVariant||type==="mini") return null;
+  /* 精英/Boss/分裂子體/召喚物不帶行為變體（同一隻怪不會同時是兩種變體；詞綴只在精英身上） */
+  if (opts.elite||opts.boss||opts.splitChild||opts.noVariant||opts.summoned||type==="mini") return null;
+  /* 同場變體數用增量計數器（makeEnemy 加、移除時減），生成時不做全場掃描 */
+  const counts=G.variantCounts||(G.variantCounts={charger:0,guardian:0,burster:0,medic:0,summoner:0,lurker:0});
+  const fieldCap=(id,pct)=>Math.min(VARIANT_CAPS[id],Math.max(1,Math.floor(G.enemies.length*pct)));
+  /* 治療者獨立判定：同時在場上限 3 隻，且不超過在場約 4%（至少允許 1 隻） */
+  const mc=medicChance();
+  if (mc&&!["healer","summoner","bomber"].includes(type)&&Math.random()<mc){
+    if (counts.medic<fieldCap("medic",0.04)) return "medic";
+  }
+  /* 召喚者獨立判定：同時在場上限 2 隻，且不超過在場約 3%（至少允許 1 隻） */
+  const sc=summonerChance();
+  if (sc&&!["summoner","healer","bomber"].includes(type)&&Math.random()<sc){
+    if (counts.summoner<fieldCap("summoner",0.03)) return "summoner";
+  }
+  /* 潛伏者獨立判定：同時在場上限 4 隻，且不超過在場約 4%（至少允許 1 隻）；只混入近戰怪種 */
+  const lc=lurkerChance();
+  if (lc&&!["bomber","healer","summoner","spitter","frost","teleporter"].includes(type)&&Math.random()<lc){
+    if (counts.lurker<fieldCap("lurker",0.04)) return "lurker";
+  }
   const ch=variantChance();
   if (!ch||Math.random()>=ch) return null;
   /* 同屏變體總量上限保護（效能＋可讀性） */
-  let total=0; const counts={charger:0,guardian:0,burster:0};
-  for(const o of G.enemies){ if(o.variant&&!o.dead){ total++; counts[o.variant]++; } }
+  const total=counts.charger+counts.guardian+counts.burster+counts.medic+counts.summoner+counts.lurker;
   if (total>=Math.max(8,G.enemies.length*0.18)) return null;
   const pool=[];
   if (!["charger","spitter","frost","healer","summoner","bomber"].includes(type)) pool.push(["charger",0.4]);
@@ -1650,29 +2100,44 @@ function makeEnemy(type,x,y,opts){
   const elite=!!opts.elite, boss=!!opts.boss;
   let hp=base.hp*d.hp, dmg=base.dmg*d.dmg, r=base.r, speed=base.speed*(d.speed||1)*rand(0.88,1.12);
   if (elite){ hp*=16; dmg*=1.7; r*=1.75; speed*=0.92; }
-  const affixes = (elite&&!boss) ? rollAffixes() : [];
+  const affixes = (elite&&!boss) ? rollAffixes(opts.affixCount) : [];
   if (affixes.includes("swift")){ speed*=1.55; hp*=0.8; }
   if (affixes.includes("armored")){ speed*=0.82; }
   if (!boss && eventActive("silenthunt")) hp*=1.35;
   if (boss){
     const stage = G.mode==="level" ? (G.levelIdx+1) : Math.floor(G.time/180)+1;
-    hp = (G.mode==="level" ? 1850*Math.pow(2.0,G.levelIdx) : 1900*Math.pow(2.15,stage-1)) * (0.85+G.p.level*0.035);
+    /* 第 13/14 關 Boss 血量改緩升（每關 +35%），避免指數跳太陡；前 12 關公式不變 */
+    hp = (G.mode==="level"
+      ? (G.levelIdx<=11 ? 1850*Math.pow(2.0,G.levelIdx)
+                         : 1850*Math.pow(2.0,11)*Math.pow(1.35,G.levelIdx-11))
+      : 1900*Math.pow(2.15,stage-1)) * (0.85+G.p.level*0.035);
     dmg = 24 + stage*5; r=52; speed=58+stage*3;
   }
-  const e={ type,x,y,vx:0,vy:0,hp,maxHp:hp,dmg,r,speed,elite,boss,
-    color: opts.color||base.color, dark:base.dark, xp:base.xp, goldCh:base.gold,
+  if (contractActive("thick")) hp*=1.25; /* 厚甲夜：怪物生命 +25%（含精英/Boss，獎勵不變） */
+  const e={ type,x,y,vx:0,vy:0,hp,maxHp:hp,dmg,r,speed,elite,boss,contractElite:!!opts.contractElite,
+    color: opts.color||base.color, dark:base.dark,
+    xp:opts.summoned?base.xp*0.3:base.xp, /* 召喚物經驗只有正常同種怪的 30% */
+    goldCh:(opts.mirror||opts.summoned)?0:base.gold, mirror:!!opts.mirror, summoned:!!opts.summoned,
     flash:0,kx:0,ky:0,touchCd:0,shootCd:rand(1,2.4),state:0,stateT:rand(1.2,2.6),
-    dashDx:0,dashDy:0,slowT:0,stunT:0,burnT:0,burnDps:0,orbitCd:0,boomCd:0,
+    dashDx:0,dashDy:0,slowT:0,frostSlowT:0,stunT:0,burnT:0,burnDps:0,orbitCd:0,boomCd:0,
+    bossPhase2:false,medicT:rand(2.4,3.8),medicWarnT:0,
     wob:rand(0,TAU), dead:false, skillT:3.2, summonT:7, name:opts.name||"",
     shield: type==="shield"||opts.shieldWall ? hp*0.9 : 0, shieldMax: type==="shield"||opts.shieldWall ? hp*0.9 : 0,
     shieldRegenT:0, blinkT:rand(2,3.4), healT:0, fuseT:-1, skill:opts.skill||null,
     affixes, armorMul: affixes.includes("armored")?0.65:1,
     splitChild: !!opts.splitChild, silentScaled: !boss&&eventActive("silenthunt"),
     variant: rollVariant(type,opts), vState:0, vT:0, vCd:rand(1.2,2.8),
+    summonerT:rand(3.2,4.6), summonerWarnT:0, lurkerDashT:0, lurkerCd:rand(0.6,1.6), lurkerDx:0, lurkerDy:0,
     burstFuseT:-1, burstKilled:false, burstThreat:false, auraGuard:false };
   if (e.variant==="guardian"){ e.hp=e.maxHp=e.maxHp*1.6; e.speed*=0.9; }
   else if (e.variant==="burster"){ e.hp=e.maxHp=e.maxHp*0.85; }
   else if (e.variant==="charger"){ e.hp=e.maxHp=e.maxHp*1.15; }
+  else if (e.variant==="medic"){ e.hp=e.maxHp=e.maxHp*1.1; e.speed*=0.95; }
+  else if (e.variant==="summoner"){ e.hp=e.maxHp=e.maxHp*1.25; e.speed*=0.92; }
+  else if (e.variant==="lurker"){ e.hp=e.maxHp=e.maxHp*0.95; }
+  if (e.variant){ if(!G.variantCounts) G.variantCounts={charger:0,guardian:0,burster:0,medic:0,summoner:0,lurker:0};
+    G.variantCounts[e.variant]++; }
+  if (e.summoned) G.summonedCount=(G.summonedCount||0)+1;
   G.enemies.push(e);
   return e;
 }
@@ -1702,18 +2167,27 @@ function spawnDirector(dt){
   const cap = G.mode==="endless" ? 360 : 310;
   if (G.spawnT<=0 && G.enemies.length<cap){
     const blood=eventActive("bloodmoon");
-    const interval=clamp(0.95/(d.spawn)/(blood?1.6:1),blood?0.09:0.13,0.95);
+    const tide=contractActive("tide"); /* 狂潮夜：刷怪頻率 +20%，同屏上限 cap 不變 */
+    const interval=clamp(0.95/(d.spawn)/(blood?1.6:1)/(tide?1.2:1),
+      (blood?0.09:0.13)/(tide?1.2:1),0.95);
     G.spawnT=interval;
     let batch=Math.round((3+G.time/30*d.spawn)*(blood?1.35:1));
     batch=clamp(batch,3,blood?22:17);
     if (G.boss && !G.boss.dead) batch=Math.ceil(batch*0.45);
-    for(let i=0;i<batch;i++){ const s=spawnPos(0,180); makeEnemy(pickType(),s.x,s.y); }
+    for(let i=0;i<batch && G.enemies.length<cap;i++){ const s=spawnPos(0,180); makeEnemy(pickType(),s.x,s.y); }
   }
   /* 精英 */
   G.eliteT-=dt;
-  if (G.eliteT<=0){ G.eliteT=eventActive("chesthunt")?rand(9,14):(G.lv&&G.lv.mod==="elite")?rand(13,19):rand(40,55);
-    const s=spawnPos(0,60); const e=makeEnemy(pickType(),s.x,s.y,{elite:true});
-    showToast("精英怪出現！"+affixLabel(e)+"擊殺掉寶箱");
+  if (G.eliteT<=0){
+    G.eliteT=eventActive("chesthunt")?rand(9,14):(G.lv&&G.lv.mod==="elite")?rand(13,19):rand(40,55);
+    if (contractActive("elite")) G.eliteT/=2; /* 精英之夜：出現頻率 ×2 */
+    G.eliteSpawnCount=(G.eliteSpawnCount||0)+1;
+    /* 多出來的契約精英（奇數隻）不掉寶箱/金幣/愛心/磁鐵，寶箱與金幣總量不增加 */
+    const contractElite=contractActive("elite")&&G.eliteSpawnCount%2===1;
+    const s=spawnPos(0,60); const e=makeEnemy(pickType(),s.x,s.y,{elite:true,contractElite});
+    showToast(contractElite
+      ? "契約精英出現！"+affixLabel(e)+"擊殺得經驗（不掉寶箱/金幣）"
+      : "精英怪出現！"+affixLabel(e)+"擊殺掉寶箱");
     spawnRing(e.x,e.y,e.affixes.length?ELITE_AFFIXES[e.affixes[0]].color:"#ffd76a",70);
   }
   /* 怪潮事件 */
@@ -1758,25 +2232,54 @@ function damageEnemy(e,rawDmg,opts){
   if (e.burstFuseT>=0){ e.flash=0.08; return; } /* 爆裂者預警中：不再受傷，等它爆 */
   opts=opts||{};
   const silent=eventActive("silenthunt");
-  const crit = opts.forceCrit || (!opts.noCrit && Math.random()<G.p.crit+(silent?0.18:0)+(opts.critBonus||0));
-  let dmg = rawDmg*G.p.dmgMul*(crit?((G.p.critDmg||2)+(silent?0.6:0)):1)*rand(0.92,1.08);
+  const crit = opts.forceCrit || (!opts.noCrit && Math.random()<G.p.crit+streakCritBonus()+(silent?0.18:0)+(opts.critBonus||0)); /* 連斬「收割」暴擊 +5% */
+  let dmg = rawDmg*G.p.dmgMul*(crit?((G.p.critDmg||2)+(silent?0.6:0)+(opts.critDmgBonus||0)):1)*rand(0.92,1.08);
+  /* 處刑紋章：對生命低於 30% 的敵人增傷（每級 +18%） */
+  let execMul=1;
+  if (G.p.execLv>0 && e.maxHp>0 && e.hp/e.maxHp<0.3){ execMul=1+0.18*G.p.execLv; dmg*=execMul; }
+  /* 共鳴・霜刑：對被寒冰緩速/凍結的敵人傷害 +25%（寒冰飛鏢命中的當下也算） */
+  const frostReso=resonanceActive("frostExecution")&&((e.frostSlowT||0)>0||opts.frostSlow);
+  if (frostReso) dmg*=1.25;
   if (e.armorMul) dmg*=e.armorMul; /* 堅甲詞綴：受傷減免 */
   if (e.auraGuard && !e.boss) dmg*=e.elite?0.85:0.65; /* 守護者光環：不疊加、Boss 無效、精英大幅減弱 */
   if (e.shield>0){ const absorbed=Math.min(e.shield,dmg*0.75); e.shield-=absorbed; dmg-=absorbed; e.shieldRegenT=5; }
   e.hp-=dmg; e.flash=0.1; G.dmgDealt+=dmg;
   if (opts.kx||opts.ky){ const kb=(e.boss?0.06:e.elite?0.28:1.18)*(crit?1.7:1); e.kx+=opts.kx*kb; e.ky+=opts.ky*kb; }
   if (opts.slow) e.slowT=Math.max(e.slowT,opts.slow);
+  if (opts.frostSlow){ e.frostSlowT=Math.max(e.frostSlowT||0,opts.frostSlow); e.slowT=Math.max(e.slowT,opts.frostSlow); }
   if (opts.stun) e.stunT=Math.max(e.stunT,opts.stun);
   addDmgNum(e.x+rand(-8,8),e.y-e.r-4,crit?Math.round(dmg)+"!":Math.round(dmg),
-    crit?"#ffd76a":(opts.color||"#ffffff"),crit?24:15,crit);
+    crit?"#ffd76a":(frostReso?"#9adcff":(execMul>1?"#ff8a5a":(opts.color||"#ffffff"))),crit?24:15,crit);
   spawnParticles(e.x,e.y,crit?9:3,opts.color||e.color,crit?230:130,0.34,3.2);
   if (crit){
     G.effects.push({kind:"tex",tex:"fx-star",x:e.x,y:e.y-e.r*0.4,r:16,maxR:58,color:"#ffd76a",life:0.3,maxLife:0.3,rot:rand(0,TAU)});
     SFX.play("crit");
   } else SFX.play("hit");
+  if (e.boss&&e.hp>0&&e.hp<e.maxHp*0.35) triggerBossPhase2(e);
   if (e.hp<=0){
+    if (opts.gravity) e.gravityKill=true; /* 重力井擊殺歸屬（成就累計） */
+    if (execMul>1) e.execKill=true;
     if (e.variant==="burster" && !e.boss && e.burstFuseT<0) startBurstFuse(e,true);
     else { if(crit&&!e.boss) addHitstop(0.02); killEnemy(e); }
+  }
+}
+/* Boss 二階段：血量低於 35% 狂怒（每隻 Boss 每局只觸發一次；獎勵不變） */
+function triggerBossPhase2(e){
+  if (!e||!e.boss||e.bossPhase2||e.dead||e.hp<=0) return;
+  e.bossPhase2=true;
+  showBanner("Boss 狂怒！",(e.name||"Boss")+" 進入二階段・速度與技能頻率提升");
+  showToast("🔥 Boss 狂怒！小心召喚的小怪");
+  addDmgNum(e.x,e.y-e.r-30,"狂怒！","#ff5a5a",24,true);
+  spawnRing(e.x,e.y,"#ff5a5a",190);
+  spawnParticles(e.x,e.y,44,"#ff8a5a",320,0.7,4.5);
+  addTrauma(0.5); SFX.play("bossRage");
+  /* 觸發當下召喚一波小怪：上限 12 隻、受同屏上限約束（不帶變體） */
+  const cap=G.mode==="endless"?360:310;
+  const n=Math.min(12,Math.max(0,cap-G.enemies.length));
+  for(let i=0;i<n;i++){
+    const a=i/Math.max(1,n)*TAU+rand(-0.2,0.2);
+    const m=makeEnemy(pickType(),e.x+Math.cos(a)*rand(95,135),e.y+Math.sin(a)*rand(95,135),{noVariant:true});
+    m.kx=Math.cos(a)*240; m.ky=Math.sin(a)*240;
   }
 }
 /* 爆裂者：血量過低或被擊殺 -> 閃爍預警 -> 自爆（預警圈可走開躲避） */
@@ -1810,16 +2313,49 @@ function killEnemy(e){
     if (save.stats.bloodmoonKills%20===0) persist();
   }
   if (e.elite) save.stats.eliteKills=(save.stats.eliteKills||0)+1;
+  if (e.variant==="medic"){
+    save.stats.medicKills=(save.stats.medicKills||0)+1; persist(); checkAchievements();
+    addDmgNum(e.x,e.y-e.r-18,"治療者擊破","#5ae08a",16,true);
+    spawnRing(e.x,e.y,"#5ae08a",120);
+  }
   if (e.variant==="guardian"){
     save.stats.guardianKills=(save.stats.guardianKills||0)+1; persist(); checkAchievements();
     addDmgNum(e.x,e.y-e.r-18,"光環消失","#ffd76a",16,true);
     spawnRing(e.x,e.y,"#ffd76a",170);
   }
+  if (e.variant==="summoner"){
+    save.stats.summonerKills=(save.stats.summonerKills||0)+1; persist(); checkAchievements();
+    addDmgNum(e.x,e.y-e.r-18,"召喚者擊破","#c49aff",16,true);
+    spawnRing(e.x,e.y,"#c49aff",130);
+  }
+  if (e.variant==="lurker"){
+    save.stats.lurkerKills=(save.stats.lurkerKills||0)+1; persist(); checkAchievements();
+    addDmgNum(e.x,e.y-e.r-18,"潛伏者擊破","#8ad8ff",16,true);
+    spawnRing(e.x,e.y,"#8ad8ff",110);
+  }
   if (e.elite && e.affixes && e.affixes.length){
     save.stats.affixKills=(save.stats.affixKills||0)+1; persist(); checkAchievements();
   }
-  if (G.p.vamp>0) G.p.hp=Math.min(G.p.maxHp,G.p.hp+G.p.vamp*(e.boss?40:e.elite?12:1));
+  if (e.gravityKill){
+    save.stats.gravityKills=(save.stats.gravityKills||0)+1;
+    if (save.stats.gravityKills%10===0) persist();
+    checkAchievements();
+  }
+  if (e.execKill){
+    save.stats.executionKills=(save.stats.executionKills||0)+1;
+    if (save.stats.executionKills%10===0) persist();
+    checkAchievements();
+  }
+  if (e.mirror){
+    if (G.mirror===e) G.mirror=null;
+    const heal=Math.round(healPlayer(G.p.maxHp*0.25)); /* 枯竭之夜減半 */
+    addDmgNum(G.p.x,G.p.y-46,"鏡像擊破 +"+heal,"#d8b8ff",19,true);
+    spawnRing(e.x,e.y,"#c49aff",150);
+    showToast("🪞 鏡像精英擊破！大量經驗＋回復 "+heal+" 生命（不掉金幣）");
+  }
+  if (G.p.vamp>0) healPlayer(G.p.vamp*(e.boss?40:e.elite?12:1));
   G.combo++; G.comboT=2.4; G.maxCombo=Math.max(G.maxCombo,G.combo);
+  addStreakKill(); /* 連斬與連擊分開累積；連斬只給移速/經驗/暴擊，不加金幣 */
   const tier=G.combo>=200?4:G.combo>=100?3:G.combo>=50?2:G.combo>=25?1:0;
   if (tier>G.comboTier){
     G.comboTier=tier;
@@ -1836,17 +2372,18 @@ function killEnemy(e){
   if (e.boss){ addHitstop(0.09); save.stats.bosses++; persist(); checkAchievements(); }
   SFX.play(e.boss?"explosion":"kill");
   if (e.boss){ addTrauma(0.8); }
-  /* 經驗寶石（帶詞綴精英給額外經驗，不給額外金幣） */
-  dropGem(e.x,e.y,e.boss?60:e.elite?25+(e.affixes?e.affixes.length*15:0):e.xp);
+  /* 經驗寶石（帶詞綴精英/鏡像給額外經驗，不給額外金幣；鐘響期間擊殺經驗 +50%） */
+  const gemVal=e.mirror?110:e.boss?60:e.elite?25+(e.affixes?e.affixes.length*15:0):e.xp;
+  dropGem(e.x,e.y,G.bellActiveT>0?Math.ceil(gemVal*1.5):gemVal);
   /* 金幣 */
-  const goldCh = e.elite?1:e.boss?1:e.goldCh*0.35;
+  const goldCh = (e.mirror||e.contractElite||e.summoned)?0:e.elite?1:e.boss?1:e.goldCh*0.35; /* 契約精英/召喚物不掉金幣 */
   if (Math.random()<goldCh){
     const val=e.boss?randi(40,65):e.elite?randi(10,18):randi(1,3);
     G.pickups.push({kind:"gold",x:e.x+rand(-14,14),y:e.y+rand(-14,14),val,vx:rand(-40,40),vy:rand(-40,40),t:0,magnet:false});
   }
-  if (!e.boss && !e.splitChild && Math.random()<0.012)
+  if (!e.boss && !e.mirror && !e.splitChild && !e.contractElite && !e.summoned && Math.random()<0.012)
     G.pickups.push({kind:"heart",x:e.x,y:e.y,val:30,vx:0,vy:0,t:0,magnet:false});
-  if (!e.splitChild && Math.random()<0.004)
+  if (!e.mirror && !e.splitChild && !e.contractElite && !e.summoned && Math.random()<0.004)
     G.pickups.push({kind:"magnet",x:e.x,y:e.y,val:0,vx:0,vy:0,t:0,magnet:false});
   if (e.type==="splitter" && !e.elite && !e.boss && !e.splitChild && G.enemies.length<380){
     for(let i=0;i<2;i++){ const m=makeEnemy("mini",e.x+rand(-16,16),e.y+rand(-16,16));
@@ -1864,9 +2401,10 @@ function killEnemy(e){
     if (n>0){ addDmgNum(e.x,e.y-e.r-14,"分裂！","#f5a55c",17,true);
       spawnRing(e.x,e.y,"#f5a55c",80); }
   }
-  if (e.elite) G.pickups.push({kind:"chest",x:e.x,y:e.y,val:0,vx:0,vy:0,t:0,magnet:false});
+  if (e.elite && !e.mirror && !e.contractElite && !e.summoned) G.pickups.push({kind:"chest",x:e.x,y:e.y,val:0,vx:0,vy:0,t:0,magnet:false}); /* 召喚物不掉寶箱 */
   if (e.boss){
-    if (G.mode==="level"){ setTimeout(()=>{ if(G&&!G.over) endRun(true); },650); }
+    if (G.mode==="level"){ completeContracts("toast"); /* 擊殺 Boss 通關＝契約完成 */
+      setTimeout(()=>{ if(G&&!G.over) endRun(true); },650); }
     else G.pickups.push({kind:"chest",x:e.x,y:e.y,val:0,vx:0,vy:0,t:0,magnet:false});
     G.boss=null;
   }
@@ -1878,12 +2416,44 @@ function dropGem(x,y,val){
   }
   G.gems.push({x:x+rand(-10,10),y:y+rand(-10,10),val,vx:rand(-50,50),vy:rand(-50,50),t:0,magnet:false});
 }
+/* 不屈心核：致命傷害時保留 1 點生命並短暫無敵，長冷卻（每級縮短） */
+function tryUndying(){
+  const p=G.p;
+  if (!p.undyingLv||p.undyingCd>0||G.over) return false;
+  p.hp=1; p.undyingCd=p.undyingCdMax; p.undyingInvT=2.5;
+  p.iframes=Math.max(p.iframes,2.5); p.hurtFlash=0.2;
+  save.stats.undyingTriggers=(save.stats.undyingTriggers||0)+1;
+  persist(); checkAchievements();
+  spawnRing(p.x,p.y,"#ffd76a",160);
+  spawnParticles(p.x,p.y,44,"#ffd76a",320,0.8,4.5);
+  G.effects.push({kind:"tex",tex:"fx-magic",x:p.x,y:p.y,r:24,maxR:180,color:"#ffd76a",life:0.7,maxLife:0.7,rot:0});
+  addDmgNum(p.x,p.y-54,"不屈心核！","#ffd76a",23,true);
+  /* 共鳴・永夜不屈：觸發時釋放擊退衝擊環（少量非致命傷害，不掉金幣） */
+  if (resonanceActive("eternalUndying")){
+    spawnRing(p.x,p.y,"#c9a8ff",255);
+    G.effects.push({kind:"nova",x:p.x,y:p.y,r:14,maxR:245,life:0.42,maxLife:0.42,color:"#c9a8ff"});
+    queryEnemies(p.x,p.y,245,o=>{
+      const d=Math.max(1,Math.hypot(o.x-p.x,o.y-p.y));
+      const kb=o.boss?42:o.elite?190:540;
+      o.kx+=(o.x-p.x)/d*kb; o.ky+=(o.y-p.y)/d*kb;
+      o.hp=Math.max(1,o.hp-30); o.flash=0.1; /* 非致命：不擊殺、不掉金幣 */
+      spawnParticles(o.x,o.y,3,"#c9a8ff",150,0.3,3);
+    });
+    addDmgNum(p.x,p.y-78,"永夜不屈！","#c9a8ff",19,true);
+  }
+  showBanner("不屈心核","保留 1 點生命・無敵 2.5 秒");
+  SFX.play("undying"); addTrauma(0.35);
+  updateHud(true);
+  return true;
+}
 function hurtPlayer(raw,attacker){
   const p=G.p;
-  if (p.iframes>0||p.dashTime>0||p.chargeT>0||G.over) return;
+  if (p.iframes>0||p.undyingInvT>0||p.dashTime>0||p.chargeT>0||G.over) return;
   const lowArmor=(G.ch.mods.lowHpArmor&&p.hp<p.maxHp*0.3)?G.ch.mods.lowHpArmor:0;
   let dmg=Math.max(1,raw-p.armor-lowArmor);
   if (p.shieldT>0){ dmg=Math.max(1,dmg*0.3); spawnRing(p.x,p.y,"#9adcff",52); }
+  if (contractActive("frail")) dmg*=1.25; /* 脆弱之軀：承受傷害 +25% */
+  if (p.hp-dmg<=0 && tryUndying()) return;
   p.hp-=dmg; p.iframes=0.6; p.hurtFlash=0.35; G.dmgTaken+=dmg; addHitstop(0.028);
   addTrauma(0.42);
   addDmgNum(p.x,p.y-34,"-"+Math.round(dmg),"#ff6a6a",18);
@@ -1893,12 +2463,19 @@ function hurtPlayer(raw,attacker){
   if (p.hp>0 && p.thorns>0 && attacker && !attacker.dead){
     const reflect=raw*(0.3+0.25*p.thorns)+(8+6*p.thorns);
     spawnParticles(attacker.x,attacker.y,8,"#8ae05a",170,0.35,3.2);
-    damageEnemy(attacker,reflect,{noCrit:true,color:"#8ae05a"});
+    /* 共鳴・荊棘旋風：反傷命中時額外擊退（Boss 在 damageEnemy 內大幅減弱） */
+    let kbOpts={};
+    if (resonanceActive("thornOrbit")){
+      const d=Math.max(1,Math.hypot(attacker.x-p.x,attacker.y-p.y));
+      kbOpts={kx:(attacker.x-p.x)/d*430,ky:(attacker.y-p.y)/d*430};
+      spawnRing(p.x,p.y,"#8ae05a",86);
+    }
+    damageEnemy(attacker,reflect,Object.assign({noCrit:true,color:"#8ae05a"},kbOpts));
   }
   if (p.hp<=0){ p.hp=0; endRun(false); }
 }
 function gainXp(val){
-  const p=G.p; p.xp+=val*p.xpMul*(eventActive("bloodmoon")?1.5:1);
+  const p=G.p; p.xp+=val*p.xpMul*(eventActive("bloodmoon")?1.5:1)*(1+(G.contractXpBonus||0))*(1+streakXpBonus()); /* 契約經驗（上限 +50%）與連斬經驗（上限 +15%）疊加，皆不加金幣 */
   while (p.xp>=p.xpNeed){ p.xp-=p.xpNeed; p.level++; p.xpNeed=xpForLevel(p.level); G.pendingLevels++; }
   if (G.pendingLevels>0 && !G.paused && !G.over) openLevelUp();
 }
@@ -1972,6 +2549,23 @@ function weaponReady(id,cd,dt){
   G.wTimers[id]=(G.wTimers[id]||0)-dt;
   if (G.wTimers[id]<=0){ G.wTimers[id]=cd*G.p.cdMul; return true; }
   return false;
+}
+/* 重力井有效半徑：共鳴「引力擴散」即時 +30%（含結束爆發，因爆發半徑以此推導） */
+function gravityWellRadius(w){ return w.baseR*(resonanceActive("gravitySpread")?1.3:1); }
+function burstGravityWell(w){
+  const reso=resonanceActive("gravitySpread");
+  if (!w.evo&&!reso) return; /* 未進化且無共鳴：安靜消散 */
+  const r=gravityWellRadius(w)*(w.evo?1.15:0.75);
+  const dmg=w.evo?175:55+w.lv*12, kb=w.evo?540:320;
+  G.effects.push({kind:"nova",x:w.x,y:w.y,r:10,maxR:r,life:0.42,maxLife:0.42,color:"#b79aff"});
+  spawnRing(w.x,w.y,"#d8c9ff",r);
+  spawnParticles(w.x,w.y,w.evo?40:22,"#b79aff",w.evo?360:260,0.55,4.2);
+  queryEnemies(w.x,w.y,r,e=>{
+    const d=Math.max(1,Math.hypot(e.x-w.x,e.y-w.y));
+    damageEnemy(e,dmg,{kx:(e.x-w.x)/d*kb,ky:(e.y-w.y)/d*kb,color:"#d8c9ff",gravity:true});
+  });
+  if (w.evo){ addDmgNum(w.x,w.y-30,"坍縮！","#d8c9ff",19,true); addTrauma(0.2); }
+  SFX.play("explosion");
 }
 function updateWeapons(dt){
   const p=G.p, W=G.weapons;
@@ -2194,7 +2788,7 @@ function updateWeapons(dt){
       G.effects.push({kind:"beam",x:t.x,y:t.y,r,life:0.42,maxLife:0.42,color:"#ffe9a8"});
       explodeAt(t.x,t.y,r,evo?122:26+lv*16,"#ffe9a8");
     }
-    if (evo) p.hp=Math.min(p.maxHp,p.hp+2.5);
+    if (evo) healPlayer(2.5);
     if (pool.length) SFX.play("bell" in SFX.samples?"chest":"levelup");
   }
   /* 毒霧瓶：投向怪群，爆開留毒霧（持續傷害＋緩速） */
@@ -2207,7 +2801,9 @@ function updateWeapons(dt){
       const d=Math.max(60,Math.hypot(tx-p.x,ty-p.y)), sp=430;
       G.projs.push({kind:"poison",x:p.x,y:p.y-16,vx:(tx-p.x)/d*sp,vy:(ty-p.y)/d*sp,
         dmg:evo?95:18+lv*10,r:11,life:d/sp,evo,spin:rand(0,TAU),
-        zoneR:(evo?165:88+lv*13)*p.areaMul,zoneDps:evo?95:16+lv*9,zoneLife:evo?5:3.5});
+        /* 共鳴・瘴氣擴散：毒霧範圍 +30%、持續 +25% */
+        zoneR:(evo?165:88+lv*13)*p.areaMul*(resonanceActive("miasma")?1.3:1),
+        zoneDps:evo?95:16+lv*9,zoneLife:(evo?5:3.5)*(resonanceActive("miasma")?1.25:1)});
     }
     SFX.play("shoot");
   }
@@ -2261,11 +2857,30 @@ function updateWeapons(dt){
     const pulses=evo?2:1;
     for(let i=0;i<pulses;i++){
       const radius=(evo?300:165+lv*22)*p.areaMul*(1-i*0.22);
+      const pulseDmg=(evo?105:22+lv*13)*(i?0.6:1);
       G.effects.push({kind:"nova",x:p.x,y:p.y,r:12,maxR:radius,life:0.4+i*0.16,maxLife:0.4+i*0.16,color:"#5ae0ff"});
+      /* 共鳴・磁暴：每發脈衝最多跳躍 1 次（20% 機率、40% 傷害），嘗試次數有上限保護效能 */
+      let jumped=false, jumpTries=0;
       queryEnemies(p.x,p.y,radius,e=>{
         const d=Math.max(1,Math.hypot(e.x-p.x,e.y-p.y));
-        damageEnemy(e,(evo?105:22+lv*13)*(i?0.6:1),
+        damageEnemy(e,pulseDmg,
           {kx:(e.x-p.x)/d*460,ky:(e.y-p.y)/d*460,color:"#8ae8ff",stun:evo?1.1:0.45+lv*0.07});
+        if (!jumped&&jumpTries<3&&resonanceActive("magstorm")&&Math.random()<0.20){
+          jumpTries++;
+          let target=null, nd=230*230;
+          queryEnemies(e.x,e.y,230,o=>{
+            if (o===e||o.dead) return;
+            const dd=dist2(e.x,e.y,o.x,o.y);
+            if (dd<nd){ nd=dd; target=o; }
+          });
+          if (target){
+            jumped=true;
+            G.effects.push({kind:"chain",pts:[{x:e.x,y:e.y},{x:target.x,y:target.y}],life:0.28,maxLife:0.28,color:"#5ae0ff",evo:false});
+            spawnParticles(target.x,target.y,7,"#5ae0ff",180,0.3,3.2);
+            addDmgNum(target.x,target.y-target.r-14,"磁暴","#5ae0ff",14,true);
+            damageEnemy(target,pulseDmg*0.4,{color:"#8ae8ff",stun:0.25});
+          }
+        }
       });
     }
     spawnParticles(p.x,p.y,26,"#5ae0ff",320,0.45,3.6);
@@ -2303,14 +2918,16 @@ function updateWeapons(dt){
     const lv=W.chain, evo=lv>=6;
     let cur=nearestEnemy(p.x,p.y,560);
     if (cur){
-      const jumps=evo?10:2+lv, baseDmg=evo?118:22+lv*15;
+      /* 共鳴・冥運：連鎖目標 +1、鎖鏈暴擊率 +10% */
+      const jumps=(evo?10:2+lv)+(resonanceActive("stygianLuck")?1:0), baseDmg=evo?118:22+lv*15;
       const pts=[{x:p.x,y:p.y-18}], hit=new Set();
       for(let i=0;i<jumps&&cur;i++){
         pts.push({x:cur.x,y:cur.y});
         hit.add(cur);
         spawnParticles(cur.x,cur.y,5,"#6ae8d8",150,0.3,3);
         damageEnemy(cur,baseDmg*Math.pow(0.9,i),
-          {color:"#8ff2e2",slow:evo?0.9:0.3,stun:evo?0.5:0});
+          {color:"#8ff2e2",slow:evo?0.9:0.3,stun:evo?0.5:0,
+           critBonus:resonanceActive("stygianLuck")?0.10:0});
         const from=cur; let next=null, nd=270*270;
         queryEnemies(from.x,from.y,270,o=>{
           if (hit.has(o)||o.dead) return;
@@ -2337,6 +2954,69 @@ function updateWeapons(dt){
     spawnParticles(p.x,p.y,22,"#c9a8ff",260,0.5,3.8);
     addTrauma(0.16); SFX.play("explosion");
   }
+  /* 星屑回旋鏢：飛出再回到身邊，去／回各命中一次、回程傷害更高 */
+  if (W.stardust && weaponReady("stardust",W.stardust>=6?1.8:2.1,dt)){
+    const lv=W.stardust, evo=lv>=6;
+    const count=evo?4:1+Math.floor((lv-1)/2);
+    const near=nearestEnemy(p.x,p.y,620);
+    const baseAng=near?Math.atan2(near.y-p.y,near.x-p.x):p.moveAng;
+    const speed=530, outDist=(evo?450:300+lv*28)*p.areaMul;
+    for(let i=0;i<count;i++){
+      const a=baseAng+(i-(count-1)/2)*0.38;
+      G.projs.push({kind:"stardust",x:p.x,y:p.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+        dmg:evo?92:24+lv*10,returnMul:1.6,r:evo?34:19+lv,life:3.4,evo,age:0,spin:rand(0,TAU),
+        phase:"out",outT:outDist/speed,hitOut:new Set(),hitBack:new Set(),trailT:0});
+    }
+    SFX.play("slash");
+  }
+  /* 重力井：敵群較密處生成，拉力＋持續傷害（空間分格查詢、拉力/傷害分頻 tick 顧效能） */
+  if (W.gravity && weaponReady("gravity",W.gravity>=6?3.6:4.6,dt)){
+    const lv=W.gravity, evo=lv>=6, cap=evo?3:2;
+    if ((G.gravityWells||[]).length>=cap) G.wTimers.gravity=0.7; /* 同場上限：稍後再試 */
+    else {
+      let tx=p.x+Math.cos(p.moveAng)*200, ty=p.y+Math.sin(p.moveAng)*200, best=null, bestScore=0;
+      const sample=Math.min(G.enemies.length,22);
+      for(let k=0;k<sample;k++){
+        const e=G.enemies[Math.floor(Math.random()*G.enemies.length)];
+        if (!e||e.dead||dist2(e.x,e.y,p.x,p.y)>640*640) continue;
+        let score=0;
+        queryEnemies(e.x,e.y,150,o=>{ score+=o.boss?2:o.elite?3:1; });
+        if (score>bestScore){ bestScore=score; best=e; }
+      }
+      if (best&&bestScore>=2){ tx=best.x; ty=best.y; }
+      const life=evo?4.2:3.2+lv*0.12;
+      G.gravityWells.push({x:tx,y:ty,baseR:(evo?208:128+lv*14)*p.areaMul,
+        life,maxLife:life,dps:evo?122:26+lv*10,pull:evo?225:118+lv*16,
+        lv,evo,tick:0.25,pullTick:0,seed:rand(0,TAU)});
+      spawnRing(tx,ty,"#b79aff",90);
+      spawnParticles(tx,ty,18,"#b79aff",170,0.5,3.6);
+      SFX.play("rift");
+    }
+  }
+  for(const w of (G.gravityWells||[])){
+    w.life-=dt; w.tick-=dt; w.pullTick-=dt;
+    const r=gravityWellRadius(w);
+    if (w.pullTick<=0){ w.pullTick=0.12;
+      queryEnemies(w.x,w.y,r,e=>{
+        if (e.boss||e.burstFuseT>=0) return; /* Boss 不受拉力（只吃傷害） */
+        const dx=w.x-e.x, dy=w.y-e.y, d=Math.hypot(dx,dy);
+        if (d<6) return;
+        const factor=e.elite?0.15:1; /* 精英拉力大幅減弱 */
+        const step=Math.min(d*0.45,w.pull*factor*0.12*(0.4+0.6*(1-Math.min(1,d/r))));
+        e.x+=dx/d*step; e.y+=dy/d*step;
+      });
+      /* 向心粒子（少量，示意引力） */
+      if (Math.random()<0.8){
+        const a=rand(0,TAU), px=w.x+Math.cos(a)*r*0.92, py=w.y+Math.sin(a)*r*0.92;
+        G.parts.push({x:px,y:py,vx:(w.x-px)*1.6,vy:(w.y-py)*1.6,life:0.45,maxLife:0.45,color:"#c9b3ff",size:2.6});
+      }
+    }
+    if (w.tick<=0){ w.tick=0.5;
+      queryEnemies(w.x,w.y,r,e=>damageEnemy(e,w.dps*0.5,{color:"#c9b3ff",noCrit:true,gravity:true}));
+    }
+    if (w.life<=0&&!w.done){ w.done=true; burstGravityWell(w); }
+  }
+  if (G.gravityWells) G.gravityWells=G.gravityWells.filter(w=>!w.done);
   /* 燃燒地面 / 毒霧 */
   for(const z of G.zones){
     z.life-=dt; z.tick-=dt;
@@ -2387,13 +3067,27 @@ function updateProjectiles(dt){
         if (dist2(pr.x,pr.y,p.x,p.y)<34*34 && pr.age>0.9) pr.life=0;
       }
     }
+    if (pr.kind==="stardust"){
+      pr.age+=dt; pr.spin+=dt*18;
+      if (pr.phase==="out"&&pr.age>=pr.outT) pr.phase="back";
+      if (pr.phase==="back"){
+        const a=Math.atan2(p.y-pr.y,p.x-pr.x);
+        pr.vx=lerp(pr.vx,Math.cos(a)*610,dt*5.2);
+        pr.vy=lerp(pr.vy,Math.sin(a)*610,dt*5.2);
+        if (dist2(pr.x,pr.y,p.x,p.y)<38*38&&pr.age>pr.outT+0.15) pr.life=0;
+      }
+      pr.trailT-=dt;
+      if (pr.trailT<=0){ pr.trailT=0.045;
+        G.parts.push({x:pr.x,y:pr.y,vx:rand(-24,24),vy:rand(-24,24),life:0.34,maxLife:0.34,
+          color:pr.phase==="back"?"#ffd76a":"#ffd1f2",size:pr.evo?3.4:2.6}); }
+    }
     pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
     /* 命中 */
     queryEnemies(pr.x,pr.y,pr.r,e=>{
       if (pr.life<=0) return;
       if (pr.kind==="shard"){
         if (pr.hitSet.has(e)) return; pr.hitSet.add(e);
-        damageEnemy(e,pr.dmg,{color:"#bfe9ff",slow:pr.evo?1.1:0.55,
+        damageEnemy(e,pr.dmg,{color:"#bfe9ff",frostSlow:pr.evo?1.1:0.55,
           kx:pr.vx*0.14,ky:pr.vy*0.14});
         if (pr.evo) explodeAt(pr.x,pr.y,86,pr.dmg*0.55,"#9adcff");
         pr.pierce--; if (pr.pierce<0) pr.life=0;
@@ -2412,6 +3106,15 @@ function updateProjectiles(dt){
       } else if (pr.kind==="boomerang"){
         if (e.boomCd>0) return; e.boomCd=0.42;
         damageEnemy(e,pr.dmg,{color:"#8ff2dd",kx:pr.vx*0.22,ky:pr.vy*0.22});
+      } else if (pr.kind==="stardust"){
+        const back=pr.phase==="back";
+        const set=back?pr.hitBack:pr.hitOut;
+        if (set.has(e)) return; set.add(e);
+        damageEnemy(e,back?pr.dmg*pr.returnMul:pr.dmg,
+          {color:back?"#ffe9a8":"#ffd1f2",kx:pr.vx*0.16,ky:pr.vy*0.16,
+           forceCrit:back&&pr.evo, /* 星河回旋：回程必定暴擊 */
+           critDmgBonus:back&&resonanceActive("starLuck")?0.8:0}); /* 共鳴・星運回旋 */
+        spawnParticles(pr.x,pr.y,back?6:4,back?"#ffd76a":"#ffd1f2",150,0.26,3);
       } else if (pr.kind==="rifle"){
         if (pr.hitSet.has(e)) return; pr.hitSet.add(e);
         damageEnemy(e,pr.dmg,{color:"#ffe9a8",critBonus:0.18,kx:pr.vx*0.09,ky:pr.vy*0.09});
@@ -2457,7 +3160,7 @@ function updateEnemies(dt){
     if (e.dead) continue;
     e.flash=Math.max(0,e.flash-dt);
     e.touchCd-=dt; e.orbitCd-=dt; e.boomCd-=dt; e.axeCd=(e.axeCd||0)-dt;
-    e.slowT-=dt; e.stunT-=dt;
+    e.slowT-=dt; e.frostSlowT=Math.max(0,(e.frostSlowT||0)-dt); e.stunT-=dt;
     const dx=p.x-e.x, dy=p.y-e.y, d=Math.max(1,Math.hypot(dx,dy));
     const ux=dx/d, uy=dy/d;
     let mx=0,my=0;
@@ -2513,7 +3216,7 @@ function updateEnemies(dt){
       e.healT-=dt;
       if (e.type==="healer" && e.healT<=0){ e.healT=1.1;
         let healed=false;
-        queryEnemies(e.x,e.y,190,o=>{ if(o!==e&&!o.dead&&o.hp<o.maxHp){
+        queryEnemies(e.x,e.y,190,o=>{ if(o!==e&&!o.dead&&!o.summoned&&o.hp<o.maxHp){ /* 不治療召喚物 */
           o.hp=Math.min(o.maxHp,o.hp+o.maxHp*0.045+6); healed=true;
           spawnParticles(o.x,o.y-o.r,2,"#7ee8c8",50,0.5,3); } });
         if (healed) spawnRing(e.x,e.y,"#7ee8c8",190);
@@ -2555,7 +3258,33 @@ function updateEnemies(dt){
         if (Math.random()<0.7) spawnParticles(e.x,e.y-e.r,1,"#ff8a4a",80,0.25,3.2);
         if (e.burstFuseT<=0 && !e.dead){ detonateBurster(e); continue; }
       }
-    } else if (e.variant==="charger" && e.stunT<=0 && !e.boss){
+    }
+    /* 治療者變體：約 4 秒一次，先綠圈預警 0.7 秒再治療（不治 Boss/自己，精英減半有上限） */
+    if (e.variant==="medic" && e.stunT<=0 && !e.boss){
+      if (e.medicWarnT>0){
+        e.medicWarnT-=dt;
+        if (Math.random()<0.55) spawnParticles(e.x+rand(-60,60),e.y+rand(-60,60),1,"#5ae08a",55,0.4,3);
+        if (e.medicWarnT<=0){
+          e.medicT=4;
+          let healed=false;
+          queryEnemies(e.x,e.y,175,o=>{
+            if (o===e||o.dead||o.boss||o.summoned||o.burstFuseT>=0||o.hp>=o.maxHp) return; /* 治療者不治療 Boss/自己/召喚物 */
+            const raw=Math.min(o.maxHp*0.04+8,90);
+            const amt=o.elite?Math.min(raw*0.5,45):raw;
+            o.hp=Math.min(o.maxHp,o.hp+amt); healed=true;
+            spawnParticles(o.x,o.y-o.r,3,"#5ae08a",55,0.5,3);
+            addDmgNum(o.x,o.y-o.r-12,"+"+Math.round(amt),"#5ae08a",13);
+          });
+          spawnRing(e.x,e.y,"#5ae08a",175);
+          if (healed) SFX.play("pickup");
+        }
+      } else {
+        e.medicT-=dt;
+        if (e.medicT<=0){ e.medicWarnT=0.7; spawnRing(e.x,e.y,"#5ae08a",175);
+          addDmgNum(e.x,e.y-e.r-20,"✚","#5ae08a",18,true); }
+      }
+    }
+    if (e.variant==="charger" && e.stunT<=0 && !e.boss){
       if (e.vState===0){ /* 接近到距離內才蓄力，冷卻中不連續衝 */
         e.vCd-=dt;
         if (e.vCd<=0 && d>165 && d<395){ e.vState=1; e.vT=0.55; e.dashDx=ux; e.dashDy=uy; }
@@ -2573,8 +3302,51 @@ function updateEnemies(dt){
         if (e.vT<=0){ e.vState=0; e.vCd=rand(2.6,3.8); }
       }
     }
+    /* 召喚者變體：約 6 秒一次，先紫圈預警 0.8 秒再召喚 2～3 隻小怪（召喚物上限 12、同屏上限約束、零金幣/30% 經驗） */
+    if (e.variant==="summoner" && e.stunT<=0 && !e.boss){
+      if (e.summonerWarnT>0){
+        e.summonerWarnT-=dt;
+        if (Math.random()<0.6) spawnParticles(e.x+rand(-70,70),e.y+rand(-70,70),1,"#c49aff",55,0.4,3);
+        if (e.summonerWarnT<=0){
+          e.summonerT=6;
+          const cap=G.mode==="endless"?360:310;
+          const n=Math.min(randi(2,3),Math.max(0,12-(G.summonedCount||0)),Math.max(0,cap-G.enemies.length));
+          const pool=["slime","skeleton","bat","mini"];
+          for(let i=0;i<n;i++){
+            const a=rand(0,TAU);
+            const m=makeEnemy(pool[randi(0,pool.length-1)],e.x+Math.cos(a)*rand(46,78),e.y+Math.sin(a)*rand(46,78),
+              {noVariant:true,summoned:true});
+            m.kx=Math.cos(a)*170; m.ky=Math.sin(a)*170;
+          }
+          if (n>0){ spawnRing(e.x,e.y,"#c49aff",110); SFX.play("rift"); }
+        }
+      } else {
+        e.summonerT-=dt;
+        if (e.summonerT<=0){ e.summonerWarnT=0.8; spawnRing(e.x,e.y,"#c49aff",110);
+          addDmgNum(e.x,e.y-e.r-20,"召","#c49aff",18,true); }
+      }
+    }
+    /* 潛伏者變體：遠處半透明＋移速 +10%（繪製端透明度）；進入 220px 內現形並直線衝刺 1.2 秒，之後冷卻約 5 秒 */
+    if (e.variant==="lurker" && e.stunT<=0 && !e.boss){
+      if (e.lurkerDashT>0){
+        e.lurkerDashT-=dt;
+        const dashSp=Math.max(265,e.speed*2.3)*slowMul;
+        mx=e.lurkerDx*dashSp; my=e.lurkerDy*dashSp;
+        spawnParticles(e.x,e.y,1,"#8ad8ff",46,0.3,4);
+        if (e.lurkerDashT<=0) e.lurkerCd=5;
+      } else {
+        e.lurkerCd-=dt;
+        if (d>220){ mx*=1.1; my*=1.1; } /* 潛伏接近：移速 +10% */
+        else if (e.lurkerCd<=0){
+          e.lurkerDashT=1.2; e.lurkerDx=ux; e.lurkerDy=uy;
+          addDmgNum(e.x,e.y-e.r-20,"！","#8ad8ff",19,true);
+          spawnRing(e.x,e.y,"#8ad8ff",64);
+          SFX.play("dash");
+        }
+      }
+    }
     /* 夜幕事件/詞綴移速：血月狂潮全體加速、狂暴血越低越快 */
-    let moveMul=eventActive("bloodmoon")?1.25:1;
+    let moveMul=(eventActive("bloodmoon")?1.25:1)*(G.bellActiveT>0?1.35:1)*(contractActive("gale")?1.15:1); /* 血月/鐘響/疾風夜加速 */
     if (e.affixes && e.affixes.includes("enrage"))
       moveMul*=1+(1-clamp(e.hp/e.maxHp,0,1))*0.7;
     if (moveMul!==1){ mx*=moveMul; my*=moveMul; }
@@ -2612,7 +3384,12 @@ function updateEnemies(dt){
       const s=spawnPos(0,120); e.x=s.x; e.y=s.y;
     }
   }
-  G.enemies=G.enemies.filter(e=>!e.dead);
+  G.enemies=G.enemies.filter(e=>{
+    if (!e.dead) return true;
+    if (e.variant&&G.variantCounts) G.variantCounts[e.variant]=Math.max(0,(G.variantCounts[e.variant]||1)-1);
+    if (e.summoned) G.summonedCount=Math.max(0,(G.summonedCount||1)-1);
+    return false;
+  });
 }
 function bossAI(e,dt,ux,uy,d){
   const p=G.p;
@@ -2621,20 +3398,24 @@ function bossAI(e,dt,ux,uy,d){
     e.vx=ux*e.speed*0.15; e.vy=uy*e.speed*0.15; e.dashDx=ux; e.dashDy=uy;
     if (e.stateT<=0){ e.state=2; e.stateT=0.7; SFX.play("boss"); }
   } else if (e.state===2){
-    e.vx=e.dashDx*470; e.vy=e.dashDy*470;
+    const dashSp=e.bossPhase2?470*1.28:470;
+    e.vx=e.dashDx*dashSp; e.vy=e.dashDy*dashSp;
     spawnParticles(e.x,e.y,2,e.color,80,0.4,5);
     if (e.stateT<=0){ e.state=0; e.stateT=1; addTrauma(0.3); spawnRing(e.x,e.y,e.color,120); }
   } else {
-    const enraged=e.hp<e.maxHp*0.35;
-    e.vx=ux*e.speed*(enraged?1.45:1); e.vy=uy*e.speed*(enraged?1.45:1);
+    /* 二階段狂怒：移速 +28%（觸發見 triggerBossPhase2，每隻只觸發一次） */
+    if (!e.bossPhase2&&e.hp<e.maxHp*0.35) triggerBossPhase2(e);
+    const enraged=!!e.bossPhase2;
+    e.vx=ux*e.speed*(enraged?1.28:1); e.vy=uy*e.speed*(enraged?1.28:1);
   }
   if (e.skillT<=0){
-    e.skillT=e.hp<e.maxHp*0.35?rand(2.2,3):rand(3.2,4.2);
+    /* 二階段：技能頻率提升約 28% */
+    e.skillT=e.bossPhase2?rand(2.5,3.3):rand(3.2,4.2);
     if (e.skill && Math.random()<0.62){ bossSkill(e); SFX.play("boss"); }
     else {
     const roll=Math.random();
     if (roll<0.42){ /* 環形彈幕 */
-      const n=e.hp<e.maxHp*0.35?26:18, off=rand(0,TAU);
+      const n=e.bossPhase2?26:18, off=rand(0,TAU);
       for(let i=0;i<n;i++){ const a=off+i/n*TAU;
         G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*215,vy:Math.sin(a)*215,r:9,dmg:e.dmg*0.8,life:4,color:"#ff8ab0",src:e}); }
       showToast(e.name+" 施放環形彈幕！");
@@ -2651,7 +3432,7 @@ function bossAI(e,dt,ux,uy,d){
     }
   }
   if (e.summonT<=0){
-    e.summonT=rand(8,11);
+    e.summonT=e.bossPhase2?rand(6.2,8.6):rand(8,11);
     const n=randi(5,8);
     for(let i=0;i<n;i++){ const a=i/n*TAU;
       const m=makeEnemy(pickType(),e.x+Math.cos(a)*90,e.y+Math.sin(a)*90);
@@ -2661,7 +3442,7 @@ function bossAI(e,dt,ux,uy,d){
 }
 
 function bossSkill(e){
-  const p=G.p, enraged=e.hp<e.maxHp*0.35;
+  const p=G.p, enraged=!!e.bossPhase2;
   const label={summon:"召喚怪群",ring:"環形彈幕",poison:"毒池擴散",meteor:"隕石雨",frostnova:"冰霜新星",
     spiral:"螺旋彈幕",shieldwall:"護盾壁壘",teleport:"瞬移重擊",gravity:"重力牽引",enrage:"狂怒咆哮"}[e.skill]||"";
   if (label) showToast(e.name+"・"+label+"！");
@@ -2763,8 +3544,8 @@ function updatePickups(dt){
       if (it.kind==="gold"){ const v=gainGold(it.val); SFX.play("coin");
         addDmgNum(p.x+rand(-14,14),p.y-36,"+"+v+" 金","#ffe27a",15);
         spawnParticles(p.x,p.y-12,3,"#ffe27a",90,0.32,2.6); }
-      else if (it.kind==="heart"){ p.hp=Math.min(p.maxHp,p.hp+it.val);
-        addDmgNum(p.x,p.y-38,"+"+it.val,"#7ee787",17); SFX.play("pickup");
+      else if (it.kind==="heart"){ const healed=Math.round(healPlayer(it.val)); /* 枯竭之夜減半 */
+        addDmgNum(p.x,p.y-38,"+"+healed,"#7ee787",17); SFX.play("pickup");
         spawnParticles(p.x,p.y,12,"#7ee787",130,0.5,3.5); }
       else if (it.kind==="magnet"){ magnetBurst();
         showToast("🧲 磁力爆發！全場寶石與金幣飛來"); SFX.play("levelup"); }
@@ -2778,8 +3559,10 @@ function updatePickups(dt){
 function update(dt){
   const p=G.p;
   G.time+=dt;
+  if (G.mode==="endless"&&G.time>=600) completeContracts("banner"); /* 無限存活滿 10 分鐘＝契約完成 */
   updateNightEvent(dt);
   if (G.comboT>0){ G.comboT-=dt; if(G.comboT<=0){ G.combo=0; G.comboTier=0; } }
+  updateStreak(dt);
   G.achT-=dt; if (G.achT<=0){ G.achT=1.2; checkAchievements();
     if (achToastQueue.length) showToast(achToastQueue.shift()); }
   /* 移動輸入 */
@@ -2797,7 +3580,7 @@ function update(dt){
     if (ix!==0) p.face=ix>0?1:-1;
     p.walkT+=dt*10;
   }
-  p.dashCd-=dt; p.skillCd-=dt; p.shieldT-=dt;
+  p.dashCd-=dt; p.skillCd-=dt; p.shieldT-=dt; p.undyingCd-=dt; p.undyingInvT-=dt;
   if (p.chargeT>0){
     /* 巴頓護盾衝撞：撞飛沿途敵人（每隻只撞一次） */
     p.chargeT-=dt;
@@ -2819,7 +3602,8 @@ function update(dt){
     spawnParticles(p.x,p.y,2,G.ch.accent,50,0.32,4);
     G.ghosts.push({x:p.x,y:p.y,face:p.face,life:0.26,maxLife:0.26});
   } else {
-    p.vx=ix*p.speed; p.vy=iy*p.speed;
+    const spd=p.speed*streakSpeedMul(); /* 連斬「夜奔/夜幕主宰」移速加成 */
+    p.vx=ix*spd; p.vy=iy*spd;
     /* 角色專屬移動殘影色 */
     if (p.moving && Math.random()<dt*16)
       spawnParticles(p.x+rand(-8,8),p.y+16,1,G.ch.accent,26,0.42,3);
@@ -2829,7 +3613,7 @@ function update(dt){
   p.x+=p.vx*dt; p.y+=p.vy*dt;
   p.iframes-=dt; p.hurtFlash-=dt;
   updateLevelMod(dt);
-  if (p.regen>0) p.hp=Math.min(p.maxHp,p.hp+p.regen*dt);
+  if (p.regen>0) healPlayer(p.regen*dt); /* 枯竭之夜減半 */
   /* 相機 */
   G.cam.x=lerp(G.cam.x,p.x,1-Math.pow(0.0001,dt));
   G.cam.y=lerp(G.cam.y,p.y,1-Math.pow(0.0001,dt));
@@ -2890,19 +3674,76 @@ function update(dt){
   G.effects=G.effects.filter(ef=>ef.life>0||ef.delay>0);
   updateHud();
 }
-/* 關卡規則變化：毒池/精英潮/隕石雨/重力波/縮圈/狂風 */
+/* 第 13 關「鐘聲」：每 45 秒敲鐘，前 2 秒預警，鐘響後全場加速 6 秒、擊殺經驗 +50% */
+function setBellEdge(mode){
+  const el=$("bellEdge"); if(!el) return;
+  el.className=mode||"";
+  el.style.opacity=mode?"1":"0";
+}
+function updateBell(dt){
+  const p=G.p;
+  if (G.bellActiveT>0){
+    G.bellActiveT-=dt;
+    if (G.bellActiveT<=0){ G.bellActiveT=0; setBellEdge(null); showToast("鐘聲餘韻消退，怪物恢復正常速度"); }
+  }
+  G.bellT-=dt;
+  if (G.bellT<=2 && G.bellT>0 && !G.bellWarned){
+    G.bellWarned=true;
+    showBanner("🔔 鐘聲將至","2 秒後全場怪物加速・擊殺經驗 +50%（金幣不變）");
+    SFX.play("bellWarn"); setBellEdge("warn");
+  }
+  if (G.bellT<=0){
+    G.bellT=45; G.bellWarned=false; G.bellActiveT=6; G.bellCount++;
+    SFX.play("bellToll"); addTrauma(0.3); setBellEdge("active");
+    spawnRing(p.x,p.y,"#ffe9a8",280);
+    showToast("🔔 鐘響！怪物加速 6 秒，期間擊殺經驗 +50%");
+  }
+}
+/* 第 14 關「鏡像裂隙」：每 60 秒預警後刷雙詞綴鏡像精英，同時最多 1 隻，Boss 戰暫停 */
+function spawnMirror(){
+  const w=G.riftWarn; G.riftWarn=null; G.riftT=60;
+  const pool=G.lv.types.filter(t=>!["brute","healer","summoner"].includes(t));
+  const type=pool[randi(0,pool.length-1)];
+  const e=makeEnemy(type,w.x,w.y,{elite:true,mirror:true,affixCount:2});
+  e.name="鏡像精英"; G.mirror=e;
+  spawnRing(e.x,e.y,"#c49aff",130);
+  spawnParticles(e.x,e.y,36,"#c49aff",260,0.7,4.2);
+  showToast("🪞 鏡像精英現身！"+affixLabel(e)+"擊殺得大量經驗與回血");
+  SFX.play("rift"); addTrauma(0.25);
+}
+function updateMirror(dt){
+  const p=G.p;
+  if (G.boss && !G.boss.dead) return; /* Boss 戰期間暫停裂隙刷新（計時凍結） */
+  if (G.riftWarn){
+    G.riftWarn.t-=dt;
+    if (G.riftWarn.t<=0) spawnMirror();
+    return;
+  }
+  if (G.mirror && !G.mirror.dead) return; /* 未擊殺不疊加刷新（計時凍結） */
+  G.riftT-=dt;
+  if (G.riftT<=0){
+    const a=rand(0,TAU), d=rand(190,270);
+    G.riftWarn={x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d, t:2, total:2};
+    showToast("🪞 鏡像裂隙開啟中，預警圈內將刷出鏡像精英！");
+    SFX.play("rift");
+  }
+}
+/* 關卡規則變化：毒池/精英潮/隕石雨/重力波/縮圈/狂風/鐘聲/鏡像裂隙 */
 function updateLevelMod(dt){
   const p=G.p, mod=G.lv?G.lv.mod:null;
   /* 危害區（毒池等） */
+  const frailMul=contractActive("frail")?1.25:1; /* 脆弱之軀：危害區傷害也 +25% */
   for(const hz of G.hazards){
     hz.life-=dt;
-    if (dist2(hz.x,hz.y,p.x,p.y)<hz.r*hz.r && p.dashTime<=0){
-      p.hp-=hz.dps*dt; G.dmgTaken+=hz.dps*dt;
+    if (dist2(hz.x,hz.y,p.x,p.y)<hz.r*hz.r && p.dashTime<=0 && p.undyingInvT<=0){
+      p.hp-=hz.dps*frailMul*dt; G.dmgTaken+=hz.dps*frailMul*dt;
       if (Math.random()<dt*3) spawnParticles(p.x,p.y,2,"#a8ff7a",70,0.4,3);
-      if (p.hp<=0){ p.hp=0; endRun(false); return; }
+      if (p.hp<=0){ if(!tryUndying()){ p.hp=0; endRun(false); } return; }
     }
   }
   G.hazards=G.hazards.filter(h=>h.life>0);
+  if (mod==="bell"){ updateBell(dt); return; }
+  if (mod==="mirror"){ updateMirror(dt); return; }
   if (!mod) return;
   G.modT-=dt;
   if (mod==="fog" && G.modT<=0){ G.modT=rand(4.5,6.5);
@@ -2938,10 +3779,10 @@ function updateLevelMod(dt){
     if (G.shrinkR>1e8){ G.shrinkCx=p.x; G.shrinkCy=p.y; G.shrinkR=880; }
     G.shrinkR=Math.max(330,880-G.time*1.85);
     G.shrinkCx=lerp(G.shrinkCx,p.x,dt*0.05); G.shrinkCy=lerp(G.shrinkCy,p.y,dt*0.05);
-    if (dist2(p.x,p.y,G.shrinkCx,G.shrinkCy)>G.shrinkR*G.shrinkR && p.dashTime<=0){
-      p.hp-=16*dt; G.dmgTaken+=16*dt;
+    if (dist2(p.x,p.y,G.shrinkCx,G.shrinkCy)>G.shrinkR*G.shrinkR && p.dashTime<=0 && p.undyingInvT<=0){
+      p.hp-=16*frailMul*dt; G.dmgTaken+=16*frailMul*dt;
       if (Math.random()<dt*4) spawnParticles(p.x,p.y,2,"#c49aff",80,0.4,3);
-      if (p.hp<=0){ p.hp=0; endRun(false); return; }
+      if (p.hp<=0){ if(!tryUndying()){ p.hp=0; endRun(false); } return; }
     }
   } else if (mod==="shrink" && G.bossSpawned) G.shrinkR=1e9;
 }
@@ -3168,6 +4009,38 @@ function render(){
     else { g.addColorStop(0,"rgba(255,140,60,0.4)"); g.addColorStop(0.75,"rgba(220,70,30,0.26)"); g.addColorStop(1,"rgba(220,70,30,0)"); }
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,z.r,0,TAU); ctx.fill();
   }
+  /* 重力井：暗核＋旋轉光圈＋向心刻度（非人物圖形） */
+  for(const w of (G.gravityWells||[])){
+    const x=toX(w.x),y=toY(w.y),r=gravityWellRadius(w);
+    if(!onScreen(x,y,r+40)) continue;
+    const fade=clamp(Math.min(w.life, w.maxLife-w.life+0.25)/0.35,0,1);
+    const g=ctx.createRadialGradient(x,y,4,x,y,r);
+    g.addColorStop(0,"rgba(8,4,24,"+(0.78*fade)+")");
+    g.addColorStop(0.55,"rgba(70,44,150,"+(0.34*fade)+")");
+    g.addColorStop(1,"rgba(120,90,220,0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+    ctx.save(); ctx.translate(x,y); ctx.globalAlpha=fade;
+    ctx.strokeStyle=w.evo?"#ffe9a8":"#b79aff"; ctx.lineWidth=2.6;
+    ctx.setLineDash([16,11]); ctx.lineDashOffset=-G.time*70;
+    ctx.beginPath(); ctx.arc(0,0,r*0.97,0,TAU); ctx.stroke();
+    ctx.setLineDash([9,13]); ctx.lineDashOffset=G.time*95;
+    ctx.strokeStyle="rgba(216,201,255,0.75)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,0,r*0.62,0,TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(201,179,255,0.8)"; ctx.lineWidth=2.4; ctx.lineCap="round";
+    for(let i=0;i<8;i++){
+      const a=w.seed+i/8*TAU+G.time*0.9;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*r*0.86,Math.sin(a)*r*0.86);
+      ctx.lineTo(Math.cos(a)*r*0.72,Math.sin(a)*r*0.72);
+      ctx.stroke();
+    }
+    ctx.fillStyle="#0a0618"; ctx.shadowColor="#8a6ae0"; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.arc(0,0,w.evo?17:13,0,TAU); ctx.fill();
+    ctx.shadowBlur=0; ctx.strokeStyle=w.evo?"#ffe9a8":"#d8c9ff"; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.arc(0,0,w.evo?17:13,0,TAU); ctx.stroke();
+    ctx.restore(); ctx.globalAlpha=1;
+  }
   /* 經驗寶石 */
   for(const g of G.gems){
     const x=toX(g.x),y=toY(g.y)+Math.sin(g.t*5+g.x)*2; if(!onScreen(x,y,30)) continue;
@@ -3278,6 +4151,36 @@ function render(){
       ctx.beginPath(); ctx.ellipse(x,y+e.r*0.85,e.r*1.25,e.r*0.42,0,0,TAU); ctx.stroke();
       ctx.setLineDash([]);
     }
+    /* 鏡像精英雙環光暈（沿用原怪物外觀，只加光環區分） */
+    if (e.mirror){
+      ctx.strokeStyle="rgba(196,154,255,0.9)"; ctx.lineWidth=2.6;
+      ctx.setLineDash([6,6]); ctx.lineDashOffset=G.time*44;
+      ctx.beginPath(); ctx.ellipse(x,y+e.r*0.85,e.r*1.55,e.r*0.55,0,0,TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    /* 治療者預警光圈（綠圈收縮到滿即治療） */
+    if (e.variant==="medic"){
+      ctx.strokeStyle="rgba(90,224,138,0.4)"; ctx.lineWidth=1.6;
+      ctx.setLineDash([7,7]); ctx.lineDashOffset=-G.time*24;
+      ctx.beginPath(); ctx.arc(x,y,175,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      if (e.medicWarnT>0){
+        const f=1-clamp(e.medicWarnT/0.7,0,1);
+        ctx.fillStyle="rgba(90,224,138,0.13)";
+        ctx.beginPath(); ctx.arc(x,y,175,0,TAU); ctx.fill();
+        ctx.strokeStyle="rgba(140,255,180,0.95)"; ctx.lineWidth=2.6;
+        ctx.beginPath(); ctx.arc(x,y,175*f,0,TAU); ctx.stroke();
+        ctx.fillStyle="#5ae08a"; ctx.font="900 20px sans-serif"; ctx.textAlign="center";
+        ctx.fillText("✚",x,y-e.r-34+Math.sin(G.time*14)*2);
+      }
+    }
+    /* Boss 狂怒紅色描邊（不更換外觀） */
+    if (e.boss&&e.bossPhase2){
+      const pulse=0.65+0.35*Math.sin(G.time*8);
+      ctx.save(); ctx.globalAlpha=pulse;
+      ctx.strokeStyle="#ff3b3b"; ctx.lineWidth=3.4; ctx.shadowColor="#ff3b3b"; ctx.shadowBlur=16;
+      ctx.beginPath(); ctx.ellipse(x,y-e.r*0.15,e.r*1.45,e.r*1.58,0,0,TAU); ctx.stroke();
+      ctx.restore();
+    }
     /* 守護者減傷光環（地面圈顯示範圍） */
     if (e.variant==="guardian"){
       ctx.fillStyle="rgba(255,215,106,0.055)";
@@ -3297,6 +4200,32 @@ function render(){
       ctx.beginPath(); ctx.arc(x,y,BURST_R,0,TAU); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle="rgba(255,200,160,0.85)"; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(x,y,BURST_R*f,0,TAU); ctx.stroke();
+    }
+    /* 召喚者預警圈（紫圈收縮到滿即召喚小怪） */
+    if (e.variant==="summoner"){
+      ctx.strokeStyle="rgba(196,154,255,0.4)"; ctx.lineWidth=1.6;
+      ctx.setLineDash([7,7]); ctx.lineDashOffset=G.time*24;
+      ctx.beginPath(); ctx.arc(x,y,96,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      if (e.summonerWarnT>0){
+        const f=1-clamp(e.summonerWarnT/0.8,0,1);
+        ctx.fillStyle="rgba(150,90,255,0.13)";
+        ctx.beginPath(); ctx.arc(x,y,96,0,TAU); ctx.fill();
+        ctx.strokeStyle="rgba(216,184,255,0.95)"; ctx.lineWidth=2.6;
+        ctx.beginPath(); ctx.arc(x,y,96*f,0,TAU); ctx.stroke();
+        ctx.fillStyle="#c49aff"; ctx.font="900 19px sans-serif"; ctx.textAlign="center";
+        ctx.fillText("召",x,y-e.r-34+Math.sin(G.time*14)*2);
+      }
+    }
+    /* 潛伏者衝刺方向線（現形衝刺中） */
+    if (e.variant==="lurker" && e.lurkerDashT>0){
+      ctx.fillStyle="rgba(90,180,255,0.16)";
+      ctx.save(); ctx.translate(x,y); ctx.rotate(Math.atan2(e.lurkerDy,e.lurkerDx));
+      ctx.fillRect(0,-e.r*0.75,190,e.r*1.5); ctx.restore();
+    }
+    /* 召喚物小標記（紫色小點，提醒零金幣/低經驗） */
+    if (e.summoned){
+      ctx.fillStyle="rgba(196,154,255,0.9)";
+      ctx.beginPath(); ctx.arc(x,y+e.r*0.98,3,0,TAU); ctx.fill();
     }
     /* 衝鋒者蓄力方向線 */
     if (e.variant==="charger" && e.vState===1){
@@ -3325,7 +4254,9 @@ function render(){
     ctx.save(); ctx.translate(x+vJx,y-bob+vJy);
     ctx.rotate(e.type==="bat"?phase*0.1:phase*0.05);
     ctx.scale(squash,1/Math.sqrt(squash));
-    if (e.stunT>0){ ctx.globalAlpha=0.85; }
+    if (e.variant==="lurker" && e.lurkerDashT<=0 &&
+        dist2(e.x,e.y,p.x,p.y)>220*220) ctx.globalAlpha=0.35; /* 潛伏者遠處半透明（不完全隱形，標籤仍全不透明） */
+    else if (e.stunT>0){ ctx.globalAlpha=0.85; }
     ctx.drawImage(spr,-size/2,-size/2,size,size);
     ctx.restore();
     if (e.stunT>0){ ctx.fillStyle="#ffe27a"; ctx.font="14px sans-serif"; ctx.textAlign="center";
@@ -3354,7 +4285,7 @@ function render(){
     }
     /* 變體頭頂標籤 */
     if (e.variant){
-      const vd=VARIANTS[e.variant], label=vd.name;
+      const vd=VARIANTS[e.variant], label=e.variant==="medic"?"✚ "+vd.name:vd.name;
       ctx.font="900 12px sans-serif"; ctx.textAlign="center";
       const tw=label.length*13+16, ly=y-e.r*1.62-bob-12;
       ctx.fillStyle="rgba(6,10,14,0.78)";
@@ -3383,15 +4314,25 @@ function render(){
       ctx.lineTo(x,cy-9); ctx.lineTo(x+cw*0.45,cy+3); ctx.lineTo(x+cw,cy-4); ctx.lineTo(x+cw,cy+9); ctx.closePath();
       ctx.fill(); ctx.stroke();
     }
-    /* 詞綴頭頂文字標籤 */
-    if (e.affixes && e.affixes.length){
-      const label=affixLabel(e);
+    /* 詞綴/鏡像頭頂文字標籤 */
+    if ((e.affixes && e.affixes.length) || e.mirror){
+      const label=(e.mirror?"【鏡像】":"")+affixLabel(e);
       ctx.font="900 12.5px sans-serif"; ctx.textAlign="center";
       const tw=ctx.measureText(label).width+14, ly=y-e.r*1.62-bob-24;
       ctx.fillStyle="rgba(6,10,14,0.78)";
       ctx.beginPath(); ctx.roundRect(x-tw/2,ly-11,tw,19,9); ctx.fill();
-      ctx.strokeStyle=ELITE_AFFIXES[e.affixes[0]].color; ctx.lineWidth=1.4; ctx.stroke();
+      ctx.strokeStyle=e.mirror?"#c49aff":ELITE_AFFIXES[e.affixes[0]].color; ctx.lineWidth=1.4; ctx.stroke();
       ctx.fillStyle="#ffffff"; ctx.fillText(label,x,ly+3.5);
+    }
+    /* Boss 狂怒頭頂標籤 */
+    if (e.boss&&e.bossPhase2){
+      const label="🔥 狂怒", ly=y-e.r*1.62-bob-14;
+      ctx.font="900 14px sans-serif"; ctx.textAlign="center";
+      const tw=ctx.measureText(label).width+18;
+      ctx.fillStyle="rgba(40,6,6,0.85)";
+      ctx.beginPath(); ctx.roundRect(x-tw/2,ly-12,tw,21,10); ctx.fill();
+      ctx.strokeStyle="#ff5a5a"; ctx.lineWidth=1.6; ctx.stroke();
+      ctx.fillStyle="#ffb3b3"; ctx.fillText(label,x,ly+4);
     }
     /* 血條（精英/坦克/Boss 以外受傷才顯示小條） */
     if (!e.boss && e.hp<e.maxHp && (e.elite||e.type==="brute"||e.maxHp>60)){
@@ -3494,6 +4435,17 @@ function render(){
       ctx.fillStyle="#8ff2dd"; ctx.shadowColor="#5ae0c8"; ctx.shadowBlur=12;
       ctx.beginPath(); ctx.moveTo(-15,-4); ctx.quadraticCurveTo(4,-15,16,-3);
       ctx.quadraticCurveTo(4,-5,-4,3); ctx.quadraticCurveTo(-11,1,-15,-4); ctx.fill();
+      ctx.shadowBlur=0; ctx.restore();
+    } else if (pr.kind==="stardust"){
+      ctx.save(); ctx.translate(x,y); ctx.rotate(pr.spin);
+      const sc=pr.evo?1.38:1; ctx.scale(sc,sc);
+      ctx.fillStyle=pr.phase==="back"?"#ffe9a8":"#ffd1f2";
+      ctx.shadowColor=pr.phase==="back"?"#ffd76a":"#ff8ad8"; ctx.shadowBlur=14;
+      ctx.beginPath(); ctx.moveTo(-16,-5); ctx.quadraticCurveTo(5,-17,18,-4);
+      ctx.quadraticCurveTo(5,-6,-5,4); ctx.quadraticCurveTo(-12,2,-16,-5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2,14); ctx.lineTo(4.5,7); ctx.lineTo(11,5);
+      ctx.lineTo(5.5,2); ctx.lineTo(6,-5); ctx.lineTo(2,1); ctx.lineTo(-3,-4);
+      ctx.lineTo(-2,3); ctx.lineTo(-9,5); ctx.lineTo(-2.5,7); ctx.closePath(); ctx.fill();
       ctx.shadowBlur=0; ctx.restore();
     } else if (pr.kind==="rifle"){
       const a=Math.atan2(pr.vy,pr.vx);
@@ -3695,6 +4647,21 @@ function render(){
     ctx.strokeStyle=hz.kind==="poison"?"rgba(160,255,120,0.55)":"rgba(255,160,90,0.55)";
     ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(x,y,hz.r,hz.r*0.55,0,0,TAU); ctx.stroke();
   }
+  /* 鏡像裂隙預警圈 */
+  if (G.riftWarn){
+    const x=toX(G.riftWarn.x), y=toY(G.riftWarn.y);
+    const f=1-clamp(G.riftWarn.t/G.riftWarn.total,0,1);
+    ctx.fillStyle="rgba(150,90,255,"+(0.10+f*0.16)+")";
+    ctx.beginPath(); ctx.arc(x,y,92,0,TAU); ctx.fill();
+    ctx.strokeStyle="rgba(196,154,255,0.95)"; ctx.lineWidth=2.8;
+    ctx.setLineDash([10,7]); ctx.lineDashOffset=-G.time*52;
+    ctx.beginPath(); ctx.arc(x,y,92,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(240,230,255,0.9)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(x,y,92*f,0,TAU); ctx.stroke();
+    ctx.fillStyle="#e6ddff"; ctx.font="900 14px sans-serif"; ctx.textAlign="center";
+    ctx.strokeStyle="rgba(0,0,0,0.75)"; ctx.lineWidth=3.5;
+    ctx.strokeText("鏡像裂隙",x,y-104); ctx.fillText("鏡像裂隙",x,y-104);
+  }
   /* 縮圈安全範圍 */
   if (G.shrinkR<1e8){
     const x=toX(G.shrinkCx||0),y=toY(G.shrinkCy||0);
@@ -3709,6 +4676,21 @@ function render(){
   const lg=ctx.createRadialGradient(plx,ply,10,plx,ply,190);
   lg.addColorStop(0,"rgba(255,240,200,0.13)"); lg.addColorStop(1,"rgba(255,240,200,0)");
   ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(plx,ply,190,0,TAU); ctx.fill();
+  /* 第 13 關霧氣脈動：便宜的邊緣霧層＋漂移霧帶，中央保持清晰（主角/預警圈可見） */
+  if (G.lv && G.lv.mod==="bell"){
+    const pulse=0.5+0.5*Math.sin(G.time*0.45);
+    const fa=0.10+pulse*0.10;
+    const fg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.30,VW/2,VH/2,Math.max(VW,VH)*0.72);
+    fg.addColorStop(0,"rgba(190,210,220,0)");
+    fg.addColorStop(1,"rgba(190,210,220,"+fa.toFixed(3)+")");
+    ctx.fillStyle=fg; ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle="rgba(200,218,228,0.05)";
+    for(let i=0;i<5;i++){
+      const fy=((hash2(i,41)*VH+G.time*(7+i*2.2))%(VH+160))-80;
+      const fx=VW*(0.2+hash2(i,43)*0.6)+Math.sin(G.time*0.22+i*1.7)*60;
+      ctx.beginPath(); ctx.ellipse(fx,fy,VW*0.42,34+i*7,0,0,TAU); ctx.fill();
+    }
+  }
   /* 暗角 */
   const v=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.42,VW/2,VH/2,Math.max(VW,VH)*0.78);
   v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,0.42)");
@@ -3863,6 +4845,11 @@ function drawPlayer(x,y){
       ctx.fillText("換彈",x,y-72);
     }
   }
+  /* 不屈心核無敵金環 */
+  if (p.undyingInvT>0){
+    ctx.strokeStyle="rgba(255,215,106,0.95)"; ctx.fillStyle="rgba(255,215,106,0.12)"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(x,y-8,44+Math.sin(G.time*9)*3,0,TAU); ctx.fill(); ctx.stroke();
+  }
   /* 巴頓護盾泡泡 */
   if (p.shieldT>0){
     ctx.strokeStyle="rgba(154,220,255,0.9)"; ctx.fillStyle="rgba(120,200,255,0.14)"; ctx.lineWidth=2.6;
@@ -3929,11 +4916,45 @@ function updateHud(force){
     obj="無限模式・"+G.theme.name+"・下一隻 Boss "+fmtTime(Math.max(0,G.bossT));
     if (G.boss) obj="擊殺 "+G.boss.name+"！";
   }
+  if (G.mode==="level" && G.lv.mod==="bell")
+    obj+="・"+(G.bellActiveT>0?("🔔 鐘響加速 "+Math.ceil(G.bellActiveT)+"s（經驗+50%）"):("下次鐘聲 "+Math.ceil(Math.max(0,G.bellT))+"s"));
+  if (G.mode==="level" && G.lv.mod==="mirror" && !(G.boss&&!G.boss.dead))
+    obj+="・"+(G.riftWarn?"🪞 裂隙開啟中":(G.mirror&&!G.mirror.dead)?"🪞 擊殺鏡像精英":("下次裂隙 "+Math.ceil(Math.max(0,G.riftT))+"s"));
   setText("objective",obj);
+  const uh=$("undyingHud");
+  if (p.undyingLv>0){
+    uh.style.display="block";
+    const ready=p.undyingCd<=0;
+    uh.className=ready?"ready":"cd";
+    setText("undyingHud",ready?"◆ 不屈心核：就緒":"◆ 不屈心核：冷卻 "+Math.ceil(p.undyingCd)+"s");
+  } else uh.style.display="none";
+  const rh=$("resonanceHud"), rList=activeResonanceList();
+  if (rList.length){ rh.style.display="block";
+    setText("resonanceHud","✦ 共鳴："+rList.map(r=>r.name).join("・")); }
+  else rh.style.display="none";
+  const shud=$("streakHud");
+  if (G.streak>=5){
+    shud.style.display="block";
+    const tier=G.streakTier||0, decaying=G.streakIdle>3;
+    shud.classList.toggle("decaying",decaying);
+    setText("streakText","⚔ "+Math.floor(G.streak)+" 連斬"+
+      (tier?"・"+STREAK_TIERS[tier-1].name:"・距夜奔 "+Math.max(0,30-Math.floor(G.streak)))+
+      (decaying?"・衰減中":""));
+    const pct=decaying
+      ? clamp(G.streak/Math.max(1,G.streakDecayBase||G.streak)*100,0,100)
+      : clamp((1-(G.streakIdle||0)/3)*100,0,100);
+    $("streakFill").style.width=pct+"%";
+  } else shud.style.display="none";
+  const chud=$("contractHud");
+  if (G.contracts&&G.contracts.length){ chud.style.display="block";
+    setText("contractHud","☾ 契約："+contractNames(G.contracts)+
+      "（經驗 +"+Math.round((G.contractXpBonus||0)*100)+"%）"+
+      (G.contractDone?" ✓已完成":G.mode==="endless"?"・存活 10:00 完成":""));
+  } else chud.style.display="none";
   const boss=G.boss;
   $("bossWrap").style.display=boss&&!boss.dead?"block":"none";
   if (boss&&!boss.dead){
-    setText("bossName","👑 "+boss.name);
+    setText("bossName","👑 "+boss.name+(boss.bossPhase2?"・🔥狂怒":""));
     $("bossFill").style.width=clamp(boss.hp/boss.maxHp*100,0,100)+"%";
   }
   const evBar=$("eventBar");
@@ -4101,21 +5122,23 @@ function codexProgress(){
   const monsters=Object.keys(ENEMY_TYPES).filter(id=>id in save.codex.monsters).length;
   const ach=Object.keys(save.achievements).length;
   const night=Object.keys(save.stats.eventsSeen||{}).length+Object.keys(save.stats.affixesSeen||{}).length;
+  const resonances=RESONANCES.filter(r=>(save.codex.resonances||{})[r.id]).length;
+  const contractsDone=Object.keys(CONTRACTS).filter(id=>(save.stats.contractById||{})[id]>0).length;
   const total=Object.keys(CHARACTERS).length+Object.keys(WEAPONS).length+Object.keys(PASSIVES).length+
     Object.keys(ENEMY_TYPES).length+LEVELS.length+ACHIEVEMENTS.length+
-    Object.keys(NIGHT_EVENTS).length+Object.keys(ELITE_AFFIXES).length;
-  const got=chars+weapons+passives+monsters+save.cleared.length+ach+night;
-  return {chars,weapons,passives,monsters,ach,got,total,pct:Math.round(got/total*100)};
+    Object.keys(NIGHT_EVENTS).length+Object.keys(ELITE_AFFIXES).length+RESONANCES.length+Object.keys(CONTRACTS).length;
+  const got=chars+weapons+passives+monsters+save.cleared.length+ach+night+resonances+contractsDone;
+  return {chars,weapons,passives,monsters,ach,resonances,contractsDone,got,total,pct:Math.round(got/total*100)};
 }
 
 /* 圖鑑頁 */
 let codexTab="chars";
 const CODEX_TABS=[
-  {id:"chars",name:"角色"},{id:"weapons",name:"武器"},{id:"passives",name:"被動"},
+  {id:"chars",name:"角色"},{id:"weapons",name:"武器"},{id:"passives",name:"被動"},{id:"resonance",name:"共鳴"},{id:"contracts",name:"契約"},
   {id:"monsters",name:"怪物"},{id:"night",name:"夜幕"},{id:"levels",name:"關卡"},{id:"ach",name:"成就"},{id:"talents",name:"天賦"}
 ];
 function tabNewCount(tab){
-  const prefix={chars:"char:",weapons:"weapon:",passives:"passive:",monsters:"monster:",night:"night:",ach:"ach:"}[tab];
+  const prefix={chars:"char:",weapons:"weapon:",passives:"passive:",resonance:"resonance:",contracts:"contract:",monsters:"monster:",night:"night:",ach:"ach:"}[tab];
   if (!prefix) return 0;
   return save.codex.seenNew.filter(k=>k.startsWith(prefix)).length;
 }
@@ -4224,7 +5247,7 @@ function renderCodex(){
     }
   } else if (codexTab==="passives"){
     const pr=codexProgress();
-    sum.innerHTML="已取得 <b>"+pr.passives+" / "+Object.keys(PASSIVES).length+"</b> 種被動。局內升級三選一取得後點亮，每種最高 5 級。";
+    sum.innerHTML="已取得 <b>"+pr.passives+" / "+Object.keys(PASSIVES).length+"</b> 種被動。局內升級三選一取得後點亮，每種最高 5 級。含<b>處刑紋章</b>（對生命低於 30% 的敵人每級增傷 18%）與<b>不屈心核</b>（致命傷害保留 1 點生命並無敵，冷卻隨等級縮短）。";
     for(const id in PASSIVES){
       const ps=PASSIVES[id], got=!!save.codex.passives[id];
       const ic='<div class="ic" style="background:'+(got?ps.bg:"rgba(255,255,255,.08)")+'"><span class="'+(got?"":"sil")+'" style="display:flex">'+iconSvg(id)+'</span></div>';
@@ -4238,9 +5261,44 @@ function renderCodex(){
             : '<div class="hint">🔒 局內升級時選擇此被動即可點亮圖鑑。</div>'),
         !got);
     }
+  } else if (codexTab==="resonance"){
+    const pr=codexProgress();
+    sum.innerHTML="已發現 <b>"+pr.resonances+" / "+RESONANCES.length+"</b> 組共鳴。局內同時持有配對的<b>武器＋被動</b>即自動啟動（武器進化後視為原武器、共鳴不中斷）；升級三選一卡片會標示「可共鳴」。未發現的組別只顯示配對、效果以「？？？」遮住，啟動後永久記錄。共鳴不給金幣。";
+    for(const r of RESONANCES){
+      const found=!!(save.codex.resonances||{})[r.id];
+      const pair=WEAPONS[r.weapon].name+"＋"+PASSIVES[r.passive].name;
+      const ic='<div class="ic" style="background:linear-gradient(140deg,'+r.color+',rgba(10,10,20,.88))"><span style="font-size:23px;color:#fff;font-weight:900">✦</span></div>';
+      card(
+        isNew("resonance:"+r.id)+ic+
+        '<div class="nm">'+r.name+'</div>'+
+        '<div class="cxStatus">'+pair+'</div>'+
+        '<div class="cxStatus">'+(found?"★ 已發現":"未發現・效果？？？")+'</div>',
+        ic+'<div class="nm">'+r.name+'</div><div class="role">共鳴・'+pair+'</div>'+
+        (found? '<div class="ds">'+r.desc+'</div><div class="stat">★ 已發現（局內同時持有即啟動）</div>'
+              : '<div class="ds">效果：？？？</div><div class="hint">🔒 局內同時持有「'+pair+'」即可啟動並發現效果。</div>'),
+        !found);
+    }
+  } else if (codexTab==="contracts"){
+    const sel=selectedContracts();
+    sum.innerHTML="夜幕契約：在「出戰」分頁簽 <b>0～2 個</b>同時生效（選滿再點新的替換最舊的，選擇會記住）。只加經驗（疊加上限 <b>+50%</b>），<b>不加金幣、不降商店價、不放寬掉落</b>，Boss 獎勵不變。完成判定：關卡模式擊殺 Boss 通關、無限模式存活滿 10 分鐘。累計完成 <b>"+
+      (save.stats.contractCompletions||0)+"</b> 局・雙重契約完成 <b>"+(save.stats.contractDoubleCompletions||0)+
+      "</b> 局・無畏之夜（脆弱之軀＋枯竭之夜）完成 <b>"+(save.stats.contractFearlessCompletions||0)+"</b> 局。";
+    for(const id in CONTRACTS){
+      const c=CONTRACTS[id], done=(save.stats.contractById||{})[id]||0, on=sel.includes(id);
+      const ic='<div class="ic" style="background:linear-gradient(140deg,'+c.color+',rgba(16,8,34,.92))"><span style="font-size:21px;color:#fff;font-weight:900">'+c.glyph+'</span></div>';
+      card(
+        isNew("contract:"+id)+ic+
+        '<div class="nm">'+c.name+'</div>'+
+        '<div class="cxStatus">'+c.short+'・經驗 +'+Math.round(c.xp*100)+'%</div>'+
+        '<div class="cxStatus">'+(done?"★ 完成 "+done+" 次":"尚未完成")+(on?"・☾ 已簽訂":"")+'</div>',
+        ic+'<div class="nm">'+c.name+'</div><div class="role">夜幕契約</div>'+
+        '<div class="ds">'+c.desc+'<br>完成判定：關卡模式通關（擊殺 Boss）或無限模式存活滿 10 分鐘。經驗加成與另一契約疊加上限 +50%，不加金幣。</div>'+
+        '<div class="stat">個人完成紀錄 '+done+' 次'+(on?"<br>☾ 目前已簽訂（出戰分頁可取消）":"")+'</div>',
+        false);
+    }
   } else if (codexTab==="monsters"){
     const pr=codexProgress();
-    sum.innerHTML="已遭遇 <b>"+pr.monsters+" / "+Object.keys(ENEMY_TYPES).length+"</b> 種怪物。擊殺後點亮並累計擊殺數。第 4 關起一般怪物可能帶<b>行為變體</b>（衝鋒者／守護者／爆裂者，頭頂標籤辨識），說明在下方。";
+    sum.innerHTML="已遭遇 <b>"+pr.monsters+" / "+Object.keys(ENEMY_TYPES).length+"</b> 種怪物。擊殺後點亮並累計擊殺數。第 4 關起一般怪物可能帶<b>行為變體</b>（衝鋒者／守護者／爆裂者，頭頂標籤辨識），第 6 關起再混入<b>治療者</b>（綠色十字、治療友軍、不治 Boss／自己／召喚物），第 7 關起<b>召喚者</b>（紫標籤、召喚零金幣小怪），第 9 關起<b>潛伏者</b>（藍標籤、遠處半透明、近身衝刺），說明在下方。生涯最高連斬 <b>"+(save.stats.bestStreak||0)+"</b>。";
     for(const id in ENEMY_TYPES){
       const m=ENEMY_TYPES[id], seen=id in save.codex.monsters, kills=save.codex.monsters[id]||0;
       const ic='<div class="ic" style="background:rgba(0,0,0,.35)"><canvas width="96" height="96" style="width:42px;height:42px" class="'+(seen?"":"sil")+'"></canvas></div>';
@@ -4266,12 +5324,22 @@ function renderCodex(){
       const vic='<div class="ic" style="background:linear-gradient(140deg,'+vd.color+',rgba(10,10,20,.85))"><span style="font-size:21px;color:#fff;font-weight:900">'+vd.glyph+'</span></div>';
       const vstat=vid==="guardian" ? "累計擊殺守護者 "+(save.stats.guardianKills||0).toLocaleString()+" 隻"
         : vid==="burster" ? "在爆裂預警中全身而退 "+(save.stats.burstEscapes||0).toLocaleString()+" 次"
+        : vid==="medic" ? "累計擊殺治療者 "+(save.stats.medicKills||0).toLocaleString()+" 隻"
+        : vid==="summoner" ? "累計擊殺召喚者 "+(save.stats.summonerKills||0).toLocaleString()+" 隻"
+        : vid==="lurker" ? "累計擊殺潛伏者 "+(save.stats.lurkerKills||0).toLocaleString()+" 隻"
         : "第 4 關起混入怪群（無限模式約 6 分鐘後）";
+      const vwhen=vid==="medic"
+        ? "出現時機：第 6 關起逐步混入（占比上限約 4%、同時在場上限 3 隻），無限模式約 5 分鐘後出現；精英與 Boss 不帶變體。"
+        : vid==="summoner"
+        ? "出現時機：第 7 關起逐步混入（占比上限約 3%、同時在場上限 2 隻），無限模式約 6 分鐘後出現；精英與 Boss 不帶變體，召喚物也不帶變體。"
+        : vid==="lurker"
+        ? "出現時機：第 9 關起逐步混入（占比上限約 4%、同時在場上限 4 隻），無限模式約 8 分鐘後出現；精英與 Boss 不帶變體。"
+        : "出現時機：第 4 關起逐步混入一般怪群（比例隨關卡上升有上限），無限模式約 6 分鐘後同樣出現；精英與 Boss 不帶變體。";
       card(
         vic+'<div class="nm">'+vd.name+'</div>'+
         '<div class="cxStatus">怪物變體</div>',
         vic+'<div class="nm">'+vd.name+'</div><div class="role">怪物行為變體</div>'+
-        '<div class="ds">'+vd.desc+'<br>出現時機：第 4 關起逐步混入一般怪群（比例隨關卡上升有上限），無限模式約 6 分鐘後同樣出現；精英與 Boss 不帶變體。</div>'+
+        '<div class="ds">'+vd.desc+'<br>'+vwhen+'</div>'+
         '<div class="stat">'+vstat+'</div>',
         false);
     }
@@ -4305,7 +5373,7 @@ function renderCodex(){
         !seen);
     }
   } else if (codexTab==="levels"){
-    sum.innerHTML="已通關 <b>"+save.cleared.length+" / "+LEVELS.length+"</b> 關。通關逐關解鎖，每關 Boss 技能與規則皆不同。";
+    sum.innerHTML="已通關 <b>"+save.cleared.length+" / "+LEVELS.length+"</b> 關。通關逐關解鎖，每關 Boss 技能與規則皆不同。第 13 關「霧鎖鐘樓」有鐘聲加速與霧氣脈動；第 14 關「鏡像深淵」有鏡像裂隙刷雙詞綴鏡像精英，詳情點格子看。";
     LEVELS.forEach((lv,i)=>{
       const locked=i+1>save.unlocked, cleared=save.cleared.includes(i);
       const ic='<div class="ic" style="background:'+lv.card+'"><span style="font-size:20px;font-weight:900;color:#fff">'+(i+1)+'</span></div>';
@@ -4319,7 +5387,7 @@ function renderCodex(){
         locked);
     });
   } else if (codexTab==="ach"){
-    sum.innerHTML="已解鎖 <b>"+Object.keys(save.achievements).length+" / "+ACHIEVEMENTS.length+"</b> 項成就。每項獎勵金幣與 <b>1 點天賦點</b>。";
+    sum.innerHTML="已解鎖 <b>"+Object.keys(save.achievements).length+" / "+ACHIEVEMENTS.length+"</b> 項成就。每項獎勵 <b>1 點天賦點</b>，多數另有金幣（契約、連斬、召喚者／潛伏者與星屑回旋鏢／重力井成就只給天賦點、不加金幣）。生涯最高連斬 <b>"+(save.stats.bestStreak||0)+"</b>。";
     for(const a of ACHIEVEMENTS){
       const done=!!save.achievements[a.id];
       let v=0; try{ v=a.val(); }catch(e){}
@@ -4333,7 +5401,7 @@ function renderCodex(){
         '<div class="cxBar"><i style="width:'+Math.round(Math.min(1,v/a.goal)*100)+'%"></i></div>'+
         '<div class="cxStatus">'+(done?"★ 已解鎖":prog)+'</div>',
         ic+'<div class="nm">'+a.name+'</div>'+
-        '<div class="ds">'+a.desc+'<br>獎勵 🪙 '+a.reward+' ＋天賦點 1</div>'+
+        '<div class="ds">'+a.desc+'<br>獎勵 '+(a.reward?'🪙 '+a.reward+' ＋':'')+'天賦點 1'+(a.reward?'':'（不加金幣）')+'</div>'+
         '<div class="cxBar"><i style="width:'+Math.round(Math.min(1,v/a.goal)*100)+'%"></i></div>'+
         '<div class="stat">'+(done?"★ 已解鎖":prog)+'</div>',
         !done);
@@ -4371,7 +5439,7 @@ function renderCodex(){
     grid.appendChild(reset);
   }
   /* 看過的分頁清除紅點 */
-  const prefix={chars:"char:",weapons:"weapon:",passives:"passive:",monsters:"monster:",night:"night:",ach:"ach:"}[codexTab];
+  const prefix={chars:"char:",weapons:"weapon:",passives:"passive:",resonance:"resonance:",contracts:"contract:",monsters:"monster:",night:"night:",ach:"ach:"}[codexTab];
   if (prefix){
     const before=save.codex.seenNew.length;
     save.codex.seenNew=save.codex.seenNew.filter(k=>!k.startsWith(prefix));
@@ -4465,6 +5533,7 @@ function renderMenu(){
       '<div>'+w.desc(1)+'</div>'+
       '<div class="skillLine">★ 進化「'+w.evo+'」：升滿 Lv.5 ＋被動「'+PASSIVES[w.evoPassive].name+'」</div>';
   }
+  renderContracts();
   /* 圖鑑入口（含未讀紅點） */
   const pr=codexProgress(), newCount=save.codex.seenNew.length;
   const cb=$("codexBtn");
@@ -4581,7 +5650,7 @@ function rollChoices(){
   return picks;
 }
 function choiceCardHtml(c){
-  if (c.kind==="heal") return {tag:"補給",name:"生命泉水",lv:"立即回復",desc:"回復 45% 生命上限",icon:"heal",bg:"linear-gradient(140deg,#2ab85e,#0f5c2e)",evo:false};
+  if (c.kind==="heal") return {tag:"補給",name:"生命泉水",lv:"立即回復",desc:contractActive("wither")?"回復 22.5% 生命上限（枯竭之夜減半）":"回復 45% 生命上限",icon:"heal",bg:"linear-gradient(140deg,#2ab85e,#0f5c2e)",evo:false};
   if (c.kind==="gold") return {tag:"補給",name:"金幣袋",lv:"立即獲得",desc:"獲得 60 金幣",icon:"gold",bg:"linear-gradient(140deg,#d8a83a,#7a5410)",evo:false};
   if (c.kind==="weapon"){
     const w=WEAPONS[c.id], passiveName=PASSIVES[w.evoPassive].name;
@@ -4593,13 +5662,13 @@ function choiceCardHtml(c){
     return {tag:c.evo?"★ 進化！":c.isNew?"新武器":hasPassive?"★ 進化配方":"武器升級",
       name:c.evo?w.evo:w.name,
       lv:c.evo?"Lv.5 → 進化":"Lv."+(c.lv-1)+" → Lv."+c.lv+(c.lv>=WEAPON_MAX_LV?"（滿級）":""),
-      desc:w.desc(c.lv)+hint,icon:c.id,bg:w.bg,evo:c.evo};
+      desc:w.desc(c.lv)+hint+resonanceHintForChoice(c),icon:c.id,bg:w.bg,evo:c.evo};
   }
   const ps=PASSIVES[c.id];
   const recipeFor=G?Object.keys(G.weapons).filter(id=>WEAPONS[id].evoPassive===c.id&&G.weapons[id]<WEAPON_EVO_LV):[];
   return {tag:recipeFor.length?"★ 進化配方":c.isNew?"新被動":"被動升級",name:ps.name,
     lv:"Lv."+(c.lv-1)+" → Lv."+c.lv,
-    desc:ps.desc+(recipeFor.length?"<br>★ 可讓「"+recipeFor.map(id=>WEAPONS[id].name).join("、")+"」升滿 Lv.5 後進化":""),
+    desc:ps.desc+(recipeFor.length?"<br>★ 可讓「"+recipeFor.map(id=>WEAPONS[id].name).join("、")+"」升滿 Lv.5 後進化":"")+resonanceHintForChoice(c),
     icon:c.id,bg:ps.bg,evo:false};
 }
 function applyChoice(c){
@@ -4609,8 +5678,9 @@ function applyChoice(c){
       G.effects.push({kind:"tex",tex:"fx-magic",x:G.p.x,y:G.p.y,r:26,maxR:190,color:"#ffe27a",life:0.7,maxLife:0.7,rot:0});
       addTrauma(0.25); } }
   else if (c.kind==="passive"){ G.passives[c.id]=c.lv; recordPassive(c.id); applyStats(); }
-  else if (c.kind==="heal"){ G.p.hp=Math.min(G.p.maxHp,G.p.hp+G.p.maxHp*0.45); }
+  else if (c.kind==="heal"){ healPlayer(G.p.maxHp*0.45); }
   else if (c.kind==="gold"){ gainGold(30); }
+  refreshResonances(true);
   updateLoadout(); updateHud(true);
 }
 function openLevelUp(){
@@ -4665,7 +5735,7 @@ function openChest(){
   const pool=upgradePool();
   if (kind==="upgrade" && !pool.length) kind="heal";
   if (kind==="gold") reward={icon:"gold",bg:"linear-gradient(140deg,#d8a83a,#7a5410)",title:"金幣大豐收",desc:"",apply:()=>{const v=gainGold(randi(30,55));reward.desc="獲得 "+v+" 金幣";}};
-  else if (kind==="heal") reward={icon:"heal",bg:"linear-gradient(140deg,#2ab85e,#0f5c2e)",title:"生命之泉",desc:"回復 60% 生命",apply:()=>{G.p.hp=Math.min(G.p.maxHp,G.p.hp+G.p.maxHp*0.6);}};
+  else if (kind==="heal") reward={icon:"heal",bg:"linear-gradient(140deg,#2ab85e,#0f5c2e)",title:"生命之泉",desc:contractActive("wither")?"回復 30% 生命（枯竭之夜減半）":"回復 60% 生命",apply:()=>{healPlayer(G.p.maxHp*0.6);}};
   else if (kind==="upgrade"){
     const c=pool[Math.floor(Math.random()*pool.length)];
     const info=choiceCardHtml(c);
@@ -4713,7 +5783,11 @@ function openPause(){
       '本局金幣 <b>'+G.gold+'</b><br>'+
       '武器 <b style="float:none;display:block;text-align:right">'+wList+'</b>'+
       '被動 <b style="float:none;display:block;text-align:right">'+pList+'</b>'+
+      (G.mode==="level"&&G.lv.modDesc?('關卡規則 <b style="float:none;display:block;text-align:right">'+G.lv.modDesc+'</b>'):"")+
       '夜幕事件 <b>'+(G.event?(NIGHT_EVENTS[G.event.id].icon+" "+NIGHT_EVENTS[G.event.id].name+"（剩 "+Math.ceil(G.event.t)+" 秒）"):"目前無")+'</b><br>'+
+      '夜幕契約 <b style="float:none;display:block;text-align:right">'+(G.contracts&&G.contracts.length
+        ? contractNames(G.contracts)+"（經驗 +"+Math.round((G.contractXpBonus||0)*100)+"%，金幣不變）"+(G.contractDone?" ✓已完成":"・未完成（"+(G.mode==="level"?"通關":"存活 10 分鐘")+"）")
+        : "未簽訂")+'</b>'+
       '進化配方 <b style="float:none;display:block;text-align:right">'+
         (Object.keys(G.weapons).map(id=>{
           const w=WEAPONS[id], lv=G.weapons[id];
@@ -4721,6 +5795,9 @@ function openPause(){
             : w.name+" Lv."+lv+"＋「"+PASSIVES[w.evoPassive].name+"」"+
               (G.passives[w.evoPassive]?(lv>=WEAPON_MAX_LV?"（可進化！）":"（被動齊備）"):"（未持有）");
         }).join("<br>")||"無")+'</b>'+
+      '共鳴 <b style="float:none;display:block;text-align:right">'+(activeResonanceList().length?activeResonanceList().map(r=>r.name).join("、"):"尚未啟動（武器＋被動配對見圖鑑「共鳴」）")+'</b>'+
+      '連斬 <b>'+Math.floor(G.streak||0)+'（本局最高 '+Math.floor(G.maxStreak||0)+
+        ((G.streakTier||0)?"・"+STREAK_TIERS[G.streakTier-1].name:"")+'）</b><br>'+
       '移動 <b>WASD / 拖曳搖桿</b><br>'+
       '專屬技能「'+G.ch.skill.name+'」 <b>空白鍵 / 技能鈕</b><br>'+
       '衝刺 <b>Shift / 衝刺鈕</b>'+
@@ -4737,7 +5814,7 @@ function openPause(){
 function endRun(victory,quit){
   if (!G||G.over) return;
   G.over=true; G.paused=true;
-  $("eventTint").style.opacity="0"; $("eventBar").style.display="none";
+  $("eventTint").style.opacity="0"; $("eventBar").style.display="none"; setBellEdge(null);
   const bonus=victory? 30+G.levelIdx*25 : 0;
   if (bonus) gainGold(bonus);
   if (!G.settled){
@@ -4754,7 +5831,9 @@ function endRun(victory,quit){
       save.best.kills=Math.max(save.best.kills,G.kills);
       save.best.level=Math.max(save.best.level,G.p.level);
     }
+    if (victory||(G.mode==="endless"&&G.time>=600)) completeContracts(false);
     save.stats.bestCombo=Math.max(save.stats.bestCombo,G.maxCombo);
+    save.stats.bestStreak=Math.max(save.stats.bestStreak||0,Math.floor(G.maxStreak||0)); /* 生涯最高連斬 */
     save.stats.bestRunLevel=Math.max(save.stats.bestRunLevel,G.p.level);
     save.stats.bestRunKills=Math.max(save.stats.bestRunKills,G.kills);
     persist();
@@ -4785,13 +5864,19 @@ function endRun(victory,quit){
         (G.newUnlocks&&G.newUnlocks.length?"<br>☾ 新角色解鎖："+G.newUnlocks.map(id=>CHARACTERS[id].name).join("、")+"（回主選單查看）":"")+
         (G.newWeapons&&G.newWeapons.length?"<br>⚔ 新武器解鎖："+G.newWeapons.map(id=>WEAPONS[id].name).join("、")+"（局內升級三選一可取得）":"")+
         (G.eventCount?"<br>🌙 本局觸發夜幕事件 "+G.eventCount+" 次":"")+
+        (G.contracts&&G.contracts.length
+          ? "<br>☾ 本局契約（經驗 +"+Math.round((G.contractXpBonus||0)*100)+"%）："+
+            G.contracts.map(id=>"<br>"+CONTRACTS[id].name+"："+
+              (G.contractDone?"✓ 已完成":"未完成（需"+(G.mode==="level"?"通關擊殺 Boss":"存活滿 10 分鐘")+"）")).join("")+
+            (G.contractDone?"<br>契約累計完成 "+(save.stats.contractCompletions||0)+" 局":"")
+          : "<br>☾ 本局無契約")+
       '</div>'+
       '<div class="resultGrid">'+
         '<div class="resultCell"><div class="v">'+fmtTime(G.time)+'</div><div class="k">存活時間</div></div>'+
         '<div class="resultCell"><div class="v">'+G.kills+'</div><div class="k">擊殺數</div></div>'+
         '<div class="resultCell"><div class="v">Lv.'+G.p.level+'</div><div class="k">最終等級</div></div>'+
         '<div class="resultCell"><div class="v" style="color:#ffe27a">🪙 '+G.gold+'</div><div class="k">獲得金幣</div></div>'+
-        '<div class="resultCell"><div class="v">'+G.maxCombo+'</div><div class="k">最高連擊</div></div>'+
+        '<div class="resultCell"><div class="v">'+G.maxCombo+' / '+Math.floor(G.maxStreak||0)+'</div><div class="k">最高連擊 / 連斬</div></div>'+
         '<div class="resultCell"><div class="v">'+G.chestsOpened+'</div><div class="k">開啟寶箱</div></div>'+
       '</div>'+
       '<div class="buildList">'+build+'</div>'+
@@ -4808,7 +5893,7 @@ function endRun(victory,quit){
 function goHome(){
   G=null; lastHud={};
   $("hud").hidden=true;
-  $("eventTint").style.opacity="0"; $("eventBar").style.display="none";
+  $("eventTint").style.opacity="0"; $("eventBar").style.display="none"; setBellEdge(null);
   closeModal();
   $("menu").style.display="block";
   switchMenuTab("battle");
@@ -4886,8 +5971,10 @@ $("resetBtn").onclick=()=>{
   clearTimeout(resetTimer); resetArm=false;
   save={unlocked:1,cleared:[],gold:0,meta:{},best:{time:0,kills:0,level:0},totalKills:0,runs:0,muted:save.muted,
     character:"reaper",startWeapon:"slash",achievements:{},stats:{chests:0,bosses:0,evolutions:0,bestCombo:0,bestRunLevel:0,bestRunKills:0,charClears:{},
-      eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0},
-    codex:{chars:{reaper:1},weapons:{},passives:{},monsters:{},seenNew:[],init:true},talents:{}};
+      eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0,executionKills:0,undyingTriggers:0,
+      bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0},
+    contracts:[],
+    codex:{chars:{reaper:1},weapons:{},passives:{},monsters:{},resonances:{},seenNew:[],init:true},talents:{}};
   persist(); $("resetBtn").textContent="重置全部進度";
   renderMenu(); showToast("進度已重置");
 };
@@ -4909,6 +5996,7 @@ function loop(now){
   render();
 }
 migrateCodex();
+selectedContracts(); /* 契約選擇合法化（舊存檔預設無契約） */
 checkCharUnlocks(false);
 renderMenu();
 requestAnimationFrame(loop);
