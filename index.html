@@ -49,8 +49,14 @@
     box-shadow:inset 0 0 90px rgba(255,190,80,.85), inset 0 0 22px rgba(255,220,140,.9); }
   #bellEdge.warn { animation:bellPulse .5s ease-in-out infinite alternate; }
   #bellEdge.active { box-shadow:inset 0 0 70px rgba(255,170,60,.55), inset 0 0 16px rgba(255,210,120,.7); }
+  #bellEdge.tideWarn { box-shadow:inset 0 0 90px rgba(60,220,200,.85), inset 0 0 22px rgba(160,255,240,.9);
+    animation:bellPulse .5s ease-in-out infinite alternate; }
+  #bellEdge.tideActive { box-shadow:inset 0 0 70px rgba(60,200,190,.5), inset 0 0 16px rgba(160,255,240,.65); }
+  #bellEdge.throneWarn { box-shadow:inset 0 0 90px rgba(255,90,90,.85), inset 0 0 22px rgba(255,215,106,.9);
+    animation:bellPulse .5s ease-in-out infinite alternate; }
+  #bellEdge.throneActive { box-shadow:inset 0 0 70px rgba(255,180,60,.5), inset 0 0 16px rgba(255,215,106,.65); }
   @keyframes bellPulse { from { opacity:.35; } to { opacity:1; } }
-  @media (prefers-reduced-motion: reduce) { #bellEdge.warn { animation:none; opacity:.8; } }
+  @media (prefers-reduced-motion: reduce) { #bellEdge.warn, #bellEdge.tideWarn, #bellEdge.throneWarn { animation:none; opacity:.8; } }
   #undyingHud { display:none; margin-top:5px; font-size:11px; font-weight:900; letter-spacing:.06em; }
   #undyingHud.ready { color:#7ee787; text-shadow:0 0 8px rgba(126,231,135,.7); }
   #undyingHud.cd { color:#9fb4a8; }
@@ -713,7 +719,7 @@
       <b>新武器</b>：<b>冥河鎖鏈</b>（累計擊殺 6,000 隻解鎖）鎖鏈在敵群間跳躍連鎖，進化「冥河拘魂索」命中定身；<b>日蝕法陣</b>（通關 4 關解鎖）在身周展開擴散衝擊環擊退敵人，進化「永夜日蝕」雙重衝擊環＋環上持續傷害；<b>星屑回旋鏢</b>（累計擊殺 12,000 隻解鎖）飛出再回到身邊，去程與回程各命中一次、回程傷害更高，升滿 Lv.5＋致命直覺進化「星河回旋」（回程必定暴擊、軌跡加寬）；<b>重力井</b>（通關 12 關解鎖）在敵群較密處生成，持續把普通敵人拉向中心並造成持續傷害（精英拉力大幅減弱、Boss 不受拉力），升滿 Lv.5＋磁力核心進化「坍縮奇點」（範圍與拉力提升，結束時坍縮爆發＋擊退）。都只能在局內升級三選一取得，不能選為初始武器。<br>
       <b>精英怪</b>：頭上有皇冠、體型較大，擊殺掉<b>寶箱</b>，開箱有金幣／回血／免費升級／全屏清怪等獎勵。精英帶隨機<b>詞綴</b>（頭頂標籤＋描邊光暈，後期關卡可帶 2 個）：<b>迅捷</b>移速大增、血量略降；<b>堅甲</b>受傷減免、移速略降；<b>分裂</b>死亡時分裂出同種小怪；<b>狂暴</b>血量越低移速與攻擊越高。擊殺帶詞綴精英給額外經驗。<br>
       <b>夜幕事件</b>：每局約在關卡進度 27%／55%／82% 隨機觸發（同一局不重複；無限模式周期觸發），持續約 24～40 秒，畫面頂部橫幅顯示倒數：<b>血月狂潮</b>怪物移速與刷怪密度上升、經驗 +50%（金幣不變）；<b>寶箱獵夜</b>精英怪頻繁出現且擊殺必掉寶箱；<b>靜夜獵殺</b>怪物血量 +35%，但你的暴擊率 +18%、暴擊傷害 +0.6 倍。事件與詞綴詳情見圖鑑「夜幕」頁。<br>
-      <b>關卡</b>：共 14 關，撐到時限結束 Boss 現身（每關 Boss 技能不同），擊殺通關並解鎖下一關。第 13 關「霧鎖鐘樓」規則<b>鐘聲</b>：每 45 秒敲鐘，敲鐘前 2 秒橫幅＋畫面邊緣預警，鐘響後全場怪物加速 6 秒、期間擊殺經驗 +50%（金幣不變），霧氣濃度隨時間脈動。第 14 關「鏡像深淵」規則<b>鏡像裂隙</b>：每 60 秒在你附近開啟裂隙（先有預警圈），刷出一隻雙詞綴鏡像精英（同時最多 1 隻、Boss 戰期間暫停刷新），擊殺給大量經驗與回血，不掉額外金幣。<b>無限模式</b>難度無上限，每 3 分鐘一隻 Boss，挑戰最佳紀錄。<br>
+      <b>關卡</b>：共 16 關，撐到時限結束 Boss 現身（每關 Boss 技能不同），擊殺通關並解鎖下一關。第 13 關「霧鎖鐘樓」規則<b>鐘聲</b>：每 45 秒敲鐘，敲鐘前 2 秒橫幅＋畫面邊緣預警，鐘響後全場怪物加速 6 秒、期間擊殺經驗 +50%（金幣不變），霧氣濃度隨時間脈動。第 14 關「鏡像深淵」規則<b>鏡像裂隙</b>：每 60 秒在你附近開啟裂隙（先有預警圈），刷出一隻雙詞綴鏡像精英（同時最多 1 隻、Boss 戰期間暫停刷新），擊殺給大量經驗與回血，不掉額外金幣。第 15 關「沉沒星港」規則<b>星塵潮汐</b>：每 50 秒漫過一次，前 2 秒橫幅＋邊緣預警；潮汐 10 秒內你與怪物移速同時 -15%（衝刺不受影響、Boss 不會被潮汐疊加其他減速到原速 85% 以下），經驗寶石／金幣／愛心／寶箱磁吸半徑 +60%，期間擊殺經驗 +30%（不加金幣、不改掉落率），潮汐退去恢復正常。第 16 關「終焉王座」規則<b>王座威壓</b>：每 60 秒脈衝一次，前 2 秒橫幅＋邊緣預警與 180px 預警圈；脈衝瞬間擊退你周圍 180px 內的普通怪（不擊退精英／Boss、不造成傷害），隨後 8 秒內新生成的普通怪移速 +20%（金色「威壓」標籤＋描邊，威壓結束加速消失），期間擊殺經驗 +40%（不加金幣、不掉額外寶箱）。兩關規則在 Boss 戰期間照常觸發，無限模式不受影響。<b>無限模式</b>難度無上限，每 3 分鐘一隻 Boss，挑戰最佳紀錄。<br>
       <b>金幣</b>：結算後存入錢包，在「商店」分頁買永久強化，之後每一局都生效。進度自動保存在這台裝置，完全不用網路。<br>
       <span style="color:#8fa89a;font-size:12px">部分貼圖與音效素材：Kenney（kenney.nl）CC0 授權，已打包進遊戲，離線可玩。</span>
     </div>
@@ -761,7 +767,7 @@ const SAVE_KEY = "geCaoWuShuangSaveV1";
 let save = { unlocked:1, cleared:[], gold:0, meta:{}, best:{time:0,kills:0,level:0}, totalKills:0, runs:0, muted:false,
   character:"reaper", startWeapon:"slash", achievements:{}, stats:{chests:0,bosses:0,evolutions:0,bestCombo:0,bestRunLevel:0,bestRunKills:0,charClears:{},
     eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0,executionKills:0,undyingTriggers:0,
-    bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0},
+    bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0,tideKills:0,throneKills:0},
   contracts:[],
   codex:{chars:{reaper:1},weapons:{},passives:{},monsters:{},resonances:{},seenNew:[],init:false}, talents:{} };
 try { const raw = localStorage.getItem(SAVE_KEY);
@@ -770,7 +776,7 @@ try { const raw = localStorage.getItem(SAVE_KEY);
     save.best = Object.assign({time:0,kills:0,level:0}, old.best||{});
     save.stats = Object.assign({chests:0,bosses:0,evolutions:0,bestCombo:0,bestRunLevel:0,bestRunKills:0,charClears:{},
       eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0,executionKills:0,undyingTriggers:0,
-      bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0}, old.stats||{});
+      bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0,tideKills:0,throneKills:0}, old.stats||{});
     save.stats.charClears = save.stats.charClears||{};
     /* 夜幕事件/詞綴新欄位：舊存檔自動補預設值，不動金幣/解鎖/既有進度 */
     save.stats.eventsSeen = save.stats.eventsSeen||{};
@@ -800,6 +806,9 @@ try { const raw = localStorage.getItem(SAVE_KEY);
     if (!save.stats.contractById || typeof save.stats.contractById!=="object") save.stats.contractById={};
     /* 重力井新欄位：舊存檔擊殺累計預設 0，不動金幣/解鎖/既有進度 */
     save.stats.gravityKills = save.stats.gravityKills||0;
+    /* 星塵潮汐/王座威壓新欄位：舊存檔期間擊殺累計預設 0，不動金幣/解鎖/既有進度 */
+    save.stats.tideKills = save.stats.tideKills||0;
+    save.stats.throneKills = save.stats.throneKills||0;
     save.achievements = old.achievements||{};
     save.meta = old.meta||{}; save.cleared = old.cleared||[];
     save.talents = old.talents||{};
@@ -820,7 +829,7 @@ try { const raw = localStorage.getItem(SAVE_KEY);
 /* 舊存檔遷移：依既有紀錄推定已解鎖內容，不清金幣/關卡/商店；推不出的從現在累計 */
 function migrateCodex(){
   const cx=save.codex;
-  /* 關卡擴充遷移：依已通關進度推定解鎖（舊版 unlocked 上限 12，已通關第 12 關者直接可進第 13 關），不動金幣/其他進度 */
+  /* 關卡擴充遷移：依已通關進度推定解鎖（已通關第 14 關者直接可進第 15 關、通關 15 關可進 16 關），不動金幣/其他進度 */
   if (typeof LEVELS!=="undefined"){
     const maxCleared = save.cleared.length ? Math.max.apply(null,save.cleared) : -1;
     const shouldUnlock = clamp(Math.max(save.unlocked||1, maxCleared+2), 1, LEVELS.length);
@@ -968,10 +977,18 @@ const LEVELS = [
   { name:"鏡像深淵", desc:"深淵裂隙映出你的倒影，雙詞綴鏡像精英自裂隙中踏出。", dur:330, boss:"鏡淵主宰・雙面者", bossType:"teleporter", bossColor:"#d8b8ff",
     ground:["#100a24","#1c1238"], decor:"#3d2a6e", accent:"#d8b8ff", card:"linear-gradient(140deg,#5e3aa8,#241243)",
     types:["teleporter","summoner","frost","shield","charger","bomber","healer","brute"], hpMul:22.5, dmgMul:3.0, spawnMul:2.2, mod:"mirror",
-    modDesc:"規則：鏡像裂隙每 60 秒開啟（先有預警圈），刷出雙詞綴鏡像精英（同時最多 1 隻，Boss 戰暫停），擊殺給大量經驗與回血、不掉額外金幣" }
+    modDesc:"規則：鏡像裂隙每 60 秒開啟（先有預警圈），刷出雙詞綴鏡像精英（同時最多 1 隻，Boss 戰暫停），擊殺給大量經驗與回血、不掉額外金幣" },
+  { name:"沉沒星港", desc:"沉入星海的古港，星塵潮汐周期性漫過港區，拖慢一切腳步卻捲來散落的寶物。行為變體與詞綴精英比照後期關卡混雜其中。", dur:330, boss:"沉星港督・維奧拉", bossType:"shield", bossColor:"#5ae0c8",
+    ground:["#0a1a26","#12283a"], decor:"#2a5a72", accent:"#6ae8d8", card:"linear-gradient(140deg,#146a72,#082a38)",
+    types:["bat","teleporter","frost","shield","summoner","charger","brute"], hpMul:26, dmgMul:3.15, spawnMul:2.28, mod:"tide",
+    modDesc:"規則：星塵潮汐每 50 秒漫過（前 2 秒預警），10 秒內你與怪物移速 -15%、磁吸半徑 +60%、擊殺經驗 +30%（金幣不變）" },
+  { name:"終焉王座", desc:"王座之上的終焉者俯瞰怪海，威壓脈衝周期性震退近身怪群，新湧入的怪物卻更加狂躁。", dur:360, boss:"王座之主・終焉者", bossType:"brute", bossColor:"#ffd76a",
+    ground:["#1c0a10","#2c1018"], decor:"#6e2a3a", accent:"#ffd76a", card:"linear-gradient(140deg,#7a1e2e,#2c0a14)",
+    types:["skeleton","teleporter","shield","healer","frost","charger","summoner","brute"], hpMul:30, dmgMul:3.3, spawnMul:2.36, mod:"throne",
+    modDesc:"規則：王座威壓每 60 秒脈衝（前 2 秒預警），擊退 180px 內普通怪（精英／Boss 豁免、不造成傷害），隨後 8 秒新生成的普通怪移速 +20%、期間擊殺經驗 +40%（金幣不變）" }
 ];
 /* 每關 Boss 專屬技能（不重複） */
-const BOSS_SKILLS = ["summon","ring","poison","meteor","frostnova","spiral","poison","shieldwall","meteor","teleport","gravity","enrage","shieldwall","teleport"];
+const BOSS_SKILLS = ["summon","ring","poison","meteor","frostnova","spiral","poison","shieldwall","meteor","teleport","gravity","enrage","shieldwall","teleport","gravity","enrage"];
 const BOSS_SKILL_DESC = { summon:"召喚怪群", ring:"環形彈幕", poison:"毒池擴散", meteor:"隕石雨", frostnova:"冰霜新星緩速",
   spiral:"螺旋彈幕", shieldwall:"護盾＋召喚護衛", teleport:"瞬移重擊", gravity:"重力牽引", enrage:"狂怒召喚精英" };
 const WEAPONS = {
@@ -1203,7 +1220,7 @@ const ACHIEVEMENTS = [
   { id:"kills10000", name:"萬人斬",     desc:"累計擊殺 10,000 隻怪物",     reward:150, goal:10000, val:()=>save.totalKills },
   { id:"clear1",     name:"草原霸主",   desc:"通關第 1 關",                reward:25,  goal:1,     val:()=>save.cleared.includes(0)?1:0 },
   { id:"clear6",     name:"虛空行者",   desc:"通關第 6 關",                reward:100, goal:1,     val:()=>save.cleared.includes(5)?1:0 },
-  { id:"clearAll",   name:"深淵征服者", desc:"通關全部 14 關",             reward:400, goal:14,    val:()=>save.cleared.length },
+  { id:"clearAll",   name:"深淵征服者", desc:"通關全部 16 關",             reward:400, goal:16,    val:()=>save.cleared.length },
   { id:"boss5",      name:"屠龍者",     desc:"累計擊殺 5 隻 Boss",         reward:60, goal:5,     val:()=>save.stats.bosses },
   { id:"chest10",    name:"寶箱獵人",   desc:"累計開啟 10 個精英寶箱",     reward:50, goal:10,    val:()=>save.stats.chests },
   { id:"evo1",       name:"進化之光",   desc:"讓任一武器進化",             reward:40,  goal:1,     val:()=>save.stats.evolutions },
@@ -1243,7 +1260,11 @@ const ACHIEVEMENTS = [
   { id:"gravityUnlock", name:"重力初現", desc:"解鎖武器「重力井」",           reward:0, goal:1,   val:()=>weaponUnlocked("gravity")?1:0 },
   { id:"starGravityEvo",name:"星河坍縮", desc:"進化出「星河回旋」或「坍縮奇點」任一", reward:0, goal:1,
     val:()=>((save.codex.weapons.stardust&&save.codex.weapons.stardust.evo)||(save.codex.weapons.gravity&&save.codex.weapons.gravity.evo))?1:0 },
-  { id:"gravity300",    name:"引力收割", desc:"用重力井累計擊殺 300 隻怪物",   reward:0, goal:300, val:()=>save.stats.gravityKills||0 }
+  { id:"gravity300",    name:"引力收割", desc:"用重力井累計擊殺 300 隻怪物",   reward:0, goal:300, val:()=>save.stats.gravityKills||0 },
+  { id:"clear15",       name:"星港打撈者", desc:"通關第 15 關「沉沒星港」",     reward:0, goal:1,   val:()=>save.cleared.includes(14)?1:0 },
+  { id:"clear16",       name:"王座終焉",   desc:"通關第 16 關「終焉王座」",     reward:0, goal:1,   val:()=>save.cleared.includes(15)?1:0 },
+  { id:"tide300",       name:"潮汐獵手",   desc:"在星塵潮汐期間累計擊殺 300 隻怪物", reward:0, goal:300, val:()=>save.stats.tideKills||0 },
+  { id:"throne300",     name:"威壓之下",   desc:"在王座威壓期間累計擊殺 300 隻怪物", reward:0, goal:300, val:()=>save.stats.throneKills||0 }
 ];
 let achToastQueue=[];
 function checkAchievements(){
@@ -1876,6 +1897,8 @@ function newRun(mode,levelIdx){
     variantCounts:{charger:0,guardian:0,burster:0,medic:0,summoner:0,lurker:0}, summonedCount:0,
     bellT:45, bellWarned:false, bellActiveT:0, bellCount:0,
     riftT:60, riftWarn:null, mirror:null, resonances:{},
+    tideT:50, tideWarned:false, tideActiveT:0, tideCount:0,
+    throneT:60, throneWarned:false, throneActiveT:0, throneCount:0,
     contracts:runContracts, contractXpBonus:contractXpBonusFor(runContracts),
     contractDone:false, eliteSpawnCount:0
   };
@@ -2106,7 +2129,7 @@ function makeEnemy(type,x,y,opts){
   if (!boss && eventActive("silenthunt")) hp*=1.35;
   if (boss){
     const stage = G.mode==="level" ? (G.levelIdx+1) : Math.floor(G.time/180)+1;
-    /* 第 13/14 關 Boss 血量改緩升（每關 +35%），避免指數跳太陡；前 12 關公式不變 */
+    /* 第 13 關起 Boss 血量改緩升（每關 +35%），避免指數跳太陡；前 12 關公式不變 */
     hp = (G.mode==="level"
       ? (G.levelIdx<=11 ? 1850*Math.pow(2.0,G.levelIdx)
                          : 1850*Math.pow(2.0,11)*Math.pow(1.35,G.levelIdx-11))
@@ -2135,6 +2158,7 @@ function makeEnemy(type,x,y,opts){
   else if (e.variant==="medic"){ e.hp=e.maxHp=e.maxHp*1.1; e.speed*=0.95; }
   else if (e.variant==="summoner"){ e.hp=e.maxHp=e.maxHp*1.25; e.speed*=0.92; }
   else if (e.variant==="lurker"){ e.hp=e.maxHp=e.maxHp*0.95; }
+  if (throneActive() && !elite && !boss) e.throneBoost=true; /* 王座威壓期間新生成的普通怪移速 +20%（威壓結束消失） */
   if (e.variant){ if(!G.variantCounts) G.variantCounts={charger:0,guardian:0,burster:0,medic:0,summoner:0,lurker:0};
     G.variantCounts[e.variant]++; }
   if (e.summoned) G.summonedCount=(G.summonedCount||0)+1;
@@ -2312,6 +2336,14 @@ function killEnemy(e){
     G.bloodmoonKills++; save.stats.bloodmoonKills=(save.stats.bloodmoonKills||0)+1;
     if (save.stats.bloodmoonKills%20===0) persist();
   }
+  if (tideActive()){ /* 星塵潮汐期間擊殺累計（成就；只計數、不給金幣） */
+    save.stats.tideKills=(save.stats.tideKills||0)+1;
+    if (save.stats.tideKills%10===0){ persist(); checkAchievements(); }
+  }
+  if (throneActive()){ /* 王座威壓期間擊殺累計（成就；只計數、不給金幣） */
+    save.stats.throneKills=(save.stats.throneKills||0)+1;
+    if (save.stats.throneKills%10===0){ persist(); checkAchievements(); }
+  }
   if (e.elite) save.stats.eliteKills=(save.stats.eliteKills||0)+1;
   if (e.variant==="medic"){
     save.stats.medicKills=(save.stats.medicKills||0)+1; persist(); checkAchievements();
@@ -2372,9 +2404,10 @@ function killEnemy(e){
   if (e.boss){ addHitstop(0.09); save.stats.bosses++; persist(); checkAchievements(); }
   SFX.play(e.boss?"explosion":"kill");
   if (e.boss){ addTrauma(0.8); }
-  /* 經驗寶石（帶詞綴精英/鏡像給額外經驗，不給額外金幣；鐘響期間擊殺經驗 +50%） */
+  /* 經驗寶石（帶詞綴精英/鏡像給額外經驗，不給額外金幣；鐘響 +50%／潮汐 +30%／威壓 +40% 擊殺經驗） */
   const gemVal=e.mirror?110:e.boss?60:e.elite?25+(e.affixes?e.affixes.length*15:0):e.xp;
-  dropGem(e.x,e.y,G.bellActiveT>0?Math.ceil(gemVal*1.5):gemVal);
+  const lvlXpMul=(G.bellActiveT>0?1.5:1)*(tideActive()?1.3:1)*(throneActive()?1.4:1);
+  dropGem(e.x,e.y,Math.ceil(gemVal*lvlXpMul));
   /* 金幣 */
   const goldCh = (e.mirror||e.contractElite||e.summoned)?0:e.elite?1:e.boss?1:e.goldCh*0.35; /* 契約精英/召喚物不掉金幣 */
   if (Math.random()<goldCh){
@@ -3347,6 +3380,12 @@ function updateEnemies(dt){
     }
     /* 夜幕事件/詞綴移速：血月狂潮全體加速、狂暴血越低越快 */
     let moveMul=(eventActive("bloodmoon")?1.25:1)*(G.bellActiveT>0?1.35:1)*(contractActive("gale")?1.15:1); /* 血月/鐘響/疾風夜加速 */
+    if (tideActive()){
+      /* 星塵潮汐：全體移速 -15%；Boss 不與霜環減速疊加（霜環生效時潮汐不再疊，避免低於原速 85% 以下疊加；Boss 移動本就不吃 slowT 緩速） */
+      const bossGuarded=e.boss&&(G.ch.mods.auraSlow&&d<230);
+      if (!bossGuarded) moveMul*=0.85;
+    }
+    if (throneActive()&&e.throneBoost&&!e.elite&&!e.boss) moveMul*=1.2; /* 王座威壓：期間新生成的普通怪移速 +20%，威壓結束消失 */
     if (e.affixes && e.affixes.includes("enrage"))
       moveMul*=1+(1-clamp(e.hp/e.maxHp,0,1))*0.7;
     if (moveMul!==1){ mx*=moveMul; my*=moveMul; }
@@ -3508,10 +3547,11 @@ function magnetBurst(){
 }
 function updatePickups(dt){
   const p=G.p;
+  const magnetR=p.magnet*(tideActive()?1.6:1); /* 星塵潮汐：寶石/金幣/愛心/寶箱磁吸半徑 +60%（不改掉落率） */
   for(const g of G.gems){
     g.t+=dt;
     let d2=dist2(g.x,g.y,p.x,p.y);
-    if (g.magnet || d2<p.magnet*p.magnet) g.magnet=true;
+    if (g.magnet || d2<magnetR*magnetR) g.magnet=true;
     if (g.magnet){
       const d=Math.max(1,Math.sqrt(d2));
       const sp=clamp(980-d*1.5,380,980);
@@ -3527,7 +3567,7 @@ function updatePickups(dt){
     it.t+=dt;
     let d2=dist2(it.x,it.y,p.x,p.y);
     /* 金幣與寶石一致：進入吸附範圍就鎖定飛向玩家（寶箱稍慢），磁鐵爆發則全場鎖定 */
-    if (it.magnet || d2<p.magnet*p.magnet) it.magnet=true;
+    if (it.magnet || d2<magnetR*magnetR) it.magnet=true;
     if (it.magnet){
       const d=Math.max(1,Math.sqrt(d2));
       const top=it.kind==="chest"?640:1020;
@@ -3602,7 +3642,7 @@ function update(dt){
     spawnParticles(p.x,p.y,2,G.ch.accent,50,0.32,4);
     G.ghosts.push({x:p.x,y:p.y,face:p.face,life:0.26,maxLife:0.26});
   } else {
-    const spd=p.speed*streakSpeedMul(); /* 連斬「夜奔/夜幕主宰」移速加成 */
+    const spd=p.speed*streakSpeedMul()*(tideActive()?0.85:1); /* 連斬移速加成；星塵潮汐期間移速 -15%（衝刺不受影響） */
     p.vx=ix*spd; p.vy=iy*spd;
     /* 角色專屬移動殘影色 */
     if (p.moving && Math.random()<dt*16)
@@ -3728,7 +3768,61 @@ function updateMirror(dt){
     SFX.play("rift");
   }
 }
-/* 關卡規則變化：毒池/精英潮/隕石雨/重力波/縮圈/狂風/鐘聲/鏡像裂隙 */
+/* 第 15 關「星塵潮汐」：每 50 秒漫過，前 2 秒預警，10 秒內雙方移速 -15%、磁吸 +60%、擊殺經驗 +30%（金幣不變）；Boss 戰照常、無限模式不受影響 */
+function tideActive(){ return !!(G&&G.mode==="level"&&G.lv&&G.lv.mod==="tide"&&G.tideActiveT>0); }
+function updateTide(dt){
+  const p=G.p;
+  if (G.tideActiveT>0){
+    G.tideActiveT-=dt;
+    if (G.tideActiveT<=0){ G.tideActiveT=0; setBellEdge(null); showToast("星塵潮汐退去，移速與磁吸恢復正常"); }
+  }
+  G.tideT-=dt;
+  if (G.tideT<=2&&G.tideT>0&&!G.tideWarned){
+    G.tideWarned=true;
+    showBanner("🌊 星塵潮汐將至","2 秒後潮汐漫過 10 秒・移速 -15%・磁吸 +60%・擊殺經驗 +30%（金幣不變）");
+    SFX.play("bellWarn"); setBellEdge("tideWarn");
+  }
+  if (G.tideT<=0){
+    G.tideT=50; G.tideWarned=false; G.tideActiveT=10; G.tideCount++;
+    SFX.play("rift"); setBellEdge("tideActive");
+    spawnRing(p.x,p.y,"#6ae8d8",300);
+    showToast("🌊 星塵潮汐！10 秒內移速 -15%、磁吸半徑 +60%、擊殺經驗 +30%");
+  }
+}
+/* 第 16 關「王座威壓」：每 60 秒脈衝，前 2 秒預警，擊退 180px 內普通怪（精英/Boss 豁免、不造成傷害），
+   隨後 8 秒新生成的普通怪移速 +20%、期間擊殺經驗 +40%（金幣不變）；Boss 戰照常、無限模式不受影響 */
+function throneActive(){ return !!(G&&G.mode==="level"&&G.lv&&G.lv.mod==="throne"&&G.throneActiveT>0); }
+function updateThrone(dt){
+  const p=G.p;
+  if (G.throneActiveT>0){
+    G.throneActiveT-=dt;
+    if (G.throneActiveT<=0){ G.throneActiveT=0; setBellEdge(null); showToast("王座威壓消退，加速怪恢復正常速度"); }
+  }
+  G.throneT-=dt;
+  if (G.throneT<=2&&G.throneT>0&&!G.throneWarned){
+    G.throneWarned=true;
+    showBanner("👑 王座威壓將至","2 秒後威壓脈衝擊退 180px 內普通怪（精英／Boss 豁免）");
+    SFX.play("bellWarn"); setBellEdge("throneWarn");
+  }
+  if (G.throneT<=0){
+    G.throneT=60; G.throneWarned=false; G.throneActiveT=8; G.throneCount++;
+    /* 威壓脈衝：只在這一瞬間掃描一次擊退，平常幀零全場掃描（效能） */
+    let knocked=0;
+    for(const e of G.enemies){
+      if (e.dead||e.elite||e.boss) continue;
+      const dx=e.x-p.x, dy=e.y-p.y, d2=dx*dx+dy*dy;
+      if (d2>180*180) continue;
+      const d=Math.sqrt(d2);
+      const ux=d>0.01?dx/d:Math.cos(e.wob||0), uy=d>0.01?dy/d:Math.sin(e.wob||0);
+      e.kx+=ux*620; e.ky+=uy*620; knocked++;
+    }
+    SFX.play("boss"); addTrauma(0.3); setBellEdge("throneActive");
+    spawnRing(p.x,p.y,"#ffd76a",190);
+    spawnParticles(p.x,p.y,36,"#ffd76a",300,0.6,4);
+    showToast("👑 王座威壓！擊退 "+knocked+" 隻普通怪・8 秒內新怪移速 +20%、擊殺經驗 +40%");
+  }
+}
+/* 關卡規則變化：毒池/精英潮/隕石雨/重力波/縮圈/狂風/鐘聲/鏡像裂隙/星塵潮汐/王座威壓 */
 function updateLevelMod(dt){
   const p=G.p, mod=G.lv?G.lv.mod:null;
   /* 危害區（毒池等） */
@@ -3744,6 +3838,8 @@ function updateLevelMod(dt){
   G.hazards=G.hazards.filter(h=>h.life>0);
   if (mod==="bell"){ updateBell(dt); return; }
   if (mod==="mirror"){ updateMirror(dt); return; }
+  if (mod==="tide"){ updateTide(dt); return; }
+  if (mod==="throne"){ updateThrone(dt); return; }
   if (!mod) return;
   G.modT-=dt;
   if (mod==="fog" && G.modT<=0){ G.modT=rand(4.5,6.5);
@@ -4293,6 +4389,18 @@ function render(){
       ctx.strokeStyle=vd.color; ctx.lineWidth=1.4; ctx.stroke();
       ctx.fillStyle=vd.color; ctx.fillText(label,x,ly+3.5);
     }
+    /* 王座威壓加速怪：金色描邊＋「威壓」標籤（威壓結束後消失，不更換怪物外觀） */
+    if (e.throneBoost&&throneActive()&&!e.elite&&!e.boss){
+      ctx.strokeStyle="rgba(255,215,106,0.9)"; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.ellipse(x,y-bob,e.r*1.45,e.r*1.58,0,0,TAU); ctx.stroke();
+      const label="威壓", ly=y-e.r*1.62-bob-(e.variant?34:12);
+      ctx.font="900 12px sans-serif"; ctx.textAlign="center";
+      const tw=label.length*13+16;
+      ctx.fillStyle="rgba(30,20,4,0.82)";
+      ctx.beginPath(); ctx.roundRect(x-tw/2,ly-11,tw,19,9); ctx.fill();
+      ctx.strokeStyle="#ffd76a"; ctx.lineWidth=1.4; ctx.stroke();
+      ctx.fillStyle="#ffd76a"; ctx.fillText(label,x,ly+3.5);
+    }
     /* 詞綴描邊光暈（不更換怪物外觀） */
     if (e.affixes && e.affixes.length){
       e.affixes.forEach((a,i)=>{
@@ -4691,6 +4799,18 @@ function render(){
       ctx.beginPath(); ctx.ellipse(fx,fy,VW*0.42,34+i*7,0,0,TAU); ctx.fill();
     }
   }
+  /* 第 15/16 關場地色調與威壓預警圈（只加色調/預警圈，不換圖） */
+  if (G.lv&&(G.lv.mod==="tide"||G.lv.mod==="throne")){
+    if (tideActive()){ ctx.fillStyle="rgba(40,180,190,0.07)"; ctx.fillRect(0,0,VW,VH); }
+    if (throneActive()){ ctx.fillStyle="rgba(255,190,60,0.06)"; ctx.fillRect(0,0,VW,VH); }
+    if (G.lv.mod==="throne"&&G.throneWarned&&G.throneActiveT<=0){
+      ctx.fillStyle="rgba(255,215,106,0.08)";
+      ctx.beginPath(); ctx.arc(plx,ply,180,0,TAU); ctx.fill();
+      ctx.strokeStyle="rgba(255,215,106,0.9)"; ctx.lineWidth=2.6;
+      ctx.setLineDash([12,8]); ctx.lineDashOffset=-G.time*60;
+      ctx.beginPath(); ctx.arc(plx,ply,180,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
   /* 暗角 */
   const v=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.42,VW/2,VH/2,Math.max(VW,VH)*0.78);
   v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,0.42)");
@@ -4920,6 +5040,10 @@ function updateHud(force){
     obj+="・"+(G.bellActiveT>0?("🔔 鐘響加速 "+Math.ceil(G.bellActiveT)+"s（經驗+50%）"):("下次鐘聲 "+Math.ceil(Math.max(0,G.bellT))+"s"));
   if (G.mode==="level" && G.lv.mod==="mirror" && !(G.boss&&!G.boss.dead))
     obj+="・"+(G.riftWarn?"🪞 裂隙開啟中":(G.mirror&&!G.mirror.dead)?"🪞 擊殺鏡像精英":("下次裂隙 "+Math.ceil(Math.max(0,G.riftT))+"s"));
+  if (G.mode==="level" && G.lv.mod==="tide")
+    obj+="・"+(G.tideActiveT>0?("🌊 星塵潮汐 "+Math.ceil(G.tideActiveT)+"s（磁吸+60%・經驗+30%）"):("下次潮汐 "+Math.ceil(Math.max(0,G.tideT))+"s"));
+  if (G.mode==="level" && G.lv.mod==="throne")
+    obj+="・"+(G.throneActiveT>0?("👑 王座威壓 "+Math.ceil(G.throneActiveT)+"s（新怪加速・經驗+40%）"):("下次威壓 "+Math.ceil(Math.max(0,G.throneT))+"s"));
   setText("objective",obj);
   const uh=$("undyingHud");
   if (p.undyingLv>0){
@@ -5373,7 +5497,7 @@ function renderCodex(){
         !seen);
     }
   } else if (codexTab==="levels"){
-    sum.innerHTML="已通關 <b>"+save.cleared.length+" / "+LEVELS.length+"</b> 關。通關逐關解鎖，每關 Boss 技能與規則皆不同。第 13 關「霧鎖鐘樓」有鐘聲加速與霧氣脈動；第 14 關「鏡像深淵」有鏡像裂隙刷雙詞綴鏡像精英，詳情點格子看。";
+    sum.innerHTML="已通關 <b>"+save.cleared.length+" / "+LEVELS.length+"</b> 關。通關逐關解鎖，每關 Boss 技能與規則皆不同。第 13 關「霧鎖鐘樓」鐘聲加速；第 14 關「鏡像深淵」鏡像裂隙刷雙詞綴鏡像精英；第 15 關「沉沒星港」星塵潮汐（每 50 秒，雙方移速 -15%、磁吸 +60%、擊殺經驗 +30%）；第 16 關「終焉王座」王座威壓（每 60 秒擊退 180px 內普通怪，隨後新怪加速、擊殺經驗 +40%）。詳情點格子看。";
     LEVELS.forEach((lv,i)=>{
       const locked=i+1>save.unlocked, cleared=save.cleared.includes(i);
       const ic='<div class="ic" style="background:'+lv.card+'"><span style="font-size:20px;font-weight:900;color:#fff">'+(i+1)+'</span></div>';
@@ -5387,7 +5511,7 @@ function renderCodex(){
         locked);
     });
   } else if (codexTab==="ach"){
-    sum.innerHTML="已解鎖 <b>"+Object.keys(save.achievements).length+" / "+ACHIEVEMENTS.length+"</b> 項成就。每項獎勵 <b>1 點天賦點</b>，多數另有金幣（契約、連斬、召喚者／潛伏者與星屑回旋鏢／重力井成就只給天賦點、不加金幣）。生涯最高連斬 <b>"+(save.stats.bestStreak||0)+"</b>。";
+    sum.innerHTML="已解鎖 <b>"+Object.keys(save.achievements).length+" / "+ACHIEVEMENTS.length+"</b> 項成就。每項獎勵 <b>1 點天賦點</b>，多數另有金幣（契約、連斬、召喚者／潛伏者、星屑回旋鏢／重力井與第 15／16 關潮汐／威壓成就只給天賦點、不加金幣）。生涯最高連斬 <b>"+(save.stats.bestStreak||0)+"</b>。";
     for(const a of ACHIEVEMENTS){
       const done=!!save.achievements[a.id];
       let v=0; try{ v=a.val(); }catch(e){}
@@ -5552,7 +5676,7 @@ function renderMenu(){
       '<span class="no">第 '+(i+1)+' 關</span>'+
       '<span class="nm">'+lv.name+'</span>'+
       '<span class="meta">'+lv.desc+'<br>⏱ '+fmtTime(lv.dur)+' 後 Boss 現身'+(lv.modDesc?'<br>⚠ '+lv.modDesc:'')+'</span>'+
-      '<span class="boss">👑 '+lv.boss+'</span>';
+      '<span class="boss">👑 '+lv.boss+(locked?'<br>🔒 通關第 '+i+' 關解鎖':'')+'</span>';
     btn.onclick=()=>{ SFX.init();
       if (locked){ showToast("先通關第 "+i+" 關解鎖"); SFX.play("hurt"); return; }
       SFX.play("click"); newRun("level",i);
@@ -5972,7 +6096,7 @@ $("resetBtn").onclick=()=>{
   save={unlocked:1,cleared:[],gold:0,meta:{},best:{time:0,kills:0,level:0},totalKills:0,runs:0,muted:save.muted,
     character:"reaper",startWeapon:"slash",achievements:{},stats:{chests:0,bosses:0,evolutions:0,bestCombo:0,bestRunLevel:0,bestRunKills:0,charClears:{},
       eventsSeen:{},affixesSeen:{},affixKills:0,bestRunEvents:0,bloodmoonKills:0,guardianKills:0,burstEscapes:0,eliteKills:0,executionKills:0,undyingTriggers:0,
-      bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0},
+      bestRunResonances:0,medicKills:0,bestStreak:0,summonerKills:0,lurkerKills:0,contractCompletions:0,contractDoubleCompletions:0,contractFearlessCompletions:0,contractById:{},gravityKills:0,tideKills:0,throneKills:0},
     contracts:[],
     codex:{chars:{reaper:1},weapons:{},passives:{},monsters:{},resonances:{},seenNew:[],init:true},talents:{}};
   persist(); $("resetBtn").textContent="重置全部進度";
